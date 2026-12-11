@@ -1,0 +1,147 @@
+// Boots the game: scene, world, people, UI, main loop, save/load.
+import * as THREE from 'three';
+import { TIME_SCALE, DEPTS } from './data.js';
+import { newState, dayOf, todOf } from './state.js';
+import { Game } from './game.js';
+import { createWorld } from './world.js';
+import { Player } from './player.js';
+import { NPCSystem } from './npc.js';
+import { Traffic } from './vehicles.js';
+import { Environment } from './weather.js';
+import { Input } from './input.js';
+import { createUI, buildStart } from './ui.js';
+import { setupPhone } from './smartphone.js';
+import { POIS, POI_BY_ID } from './nav.js';
+import { openPoi, talkNpc } from './actions.js';
+import { hasSave, saveGame, loadGame, clearSave } from './save-system.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const SITE = params.get('site') || '';
+
+const ui = createUI();
+let renderer, scene, camera, world, env, traffic, input, player, npcs, game = null;
+
+function fail(msg) { const s = $('start'); s.hidden = false; $('startBox').innerHTML = '<h2>Cannot start the game</h2><p class="mtext">' + msg + '</p>'; }
+
+function init() {
+  try {
+    renderer = (window.__makeRenderer || ((c) => new THREE.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' })))($('scene'));
+  } catch (e) { fail('Your browser or device does not support 3D graphics (WebGL). Try Chrome or Firefox.'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(60, 1, 0.5, 420);
+  world = createWorld(scene);
+  env = new Environment(scene, world);
+  traffic = new Traffic(scene);
+  player = new Player(scene, world);
+  input = new Input($('scene'));
+  setupPhone(ui, () => (player ? { x: player.pos.x, z: player.pos.z } : null), SITE);
+  resize(); window.addEventListener('resize', resize);
+  ui.onNewStudent = () => { clearSave(); showStart(); };
+  wirePause();
+  showStart();
+  window.__permsiteBooted = true;
+  let last = performance.now();
+  const loop = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+function showStart() {
+  ui.startOpen = true; $('hud').hidden = true; $('controls').hidden = true; game = null;
+  buildStart(beginNew, beginContinue, hasSave());
+}
+
+function beginNew(opts) { start(newState(opts), null); }
+function beginContinue() {
+  const d = loadGame();
+  if (!d) { clearSave(); showStart(); return; }
+  start(d.state, d.extra);
+}
+
+function start(state, extra) {
+  if (npcs) npcs.list.forEach((n) => { scene.remove(n.mesh); if (n.carMesh) scene.remove(n.carMesh); });
+  const hooks = {
+    teleport: (id) => teleport(id),
+    snap: () => npcs && npcs.snap(),
+    save: () => doSave(),
+    newDay: () => {}
+  };
+  game = new Game(state, ui, hooks);
+  ui.game = game;
+  npcs = new NPCSystem(scene, game);
+  const home = POI_BY_ID[state.hostel.id] || POI_BY_ID.hostelA;
+  if (extra && extra.x !== undefined) player.setPosition(extra.x, extra.z, extra.yaw || 0); else { player.setPosition(home.x, home.z + 4, 0); }
+  camera.position.set(player.pos.x, 8, player.pos.z + 12);
+  ui.startOpen = false; $('start').hidden = true; $('hud').hidden = false; $('controls').hidden = false;
+  ui.refresh();
+  if (!extra) welcome();
+  else ui.toast('Welcome back, ' + state.name + '.');
+}
+function welcome() {
+  const s = game.s, d = DEPTS[s.dept];
+  ui.menu({
+    title: 'Welcome to Perm Site Campus', text: 'You are ' + s.name + ', a ' + d.name + ' student. It is Monday, the first day of the semester.\n\nFirst things first:\n1. Go to the Admin Block, pay your school fees and register your courses.\n2. Pay your hostel rent before it is due.\n3. Check your timetable on the phone (P). Be at the Lecture Theatres on time.\n4. Eat, sleep, fetch water and watch your money.\n\nWalking takes time. Keke and the shuttle are faster but cost money.',
+    options: [{ label: 'Open the campus map', run: () => ui.openPhone('map') }, { label: 'Let me get started', run: () => {} }]
+  });
+}
+function teleport(id) {
+  const p = POI_BY_ID[id]; if (!p) return;
+  const off = p.interior ? { x: 0, z: p.z < (p.bld ? p.bld.z : p.z) ? -3 : 3 } : { x: 0, z: 3 };
+  player.setPosition(p.x + off.x, p.z + off.z);
+  camera.position.set(player.pos.x, 6, player.pos.z + 10);
+  npcs && npcs.snap();
+}
+function doSave() {
+  if (!game || game.s.ended && !game.s.flags.sandbox) return false;
+  return saveGame(game.s, { x: player.pos.x, z: player.pos.z, yaw: player.cam.yaw });
+}
+
+function wirePause() {
+  $('pResume').addEventListener('click', () => ui.closePause());
+  $('pSave').addEventListener('click', () => { const ok = doSave(); ui.toast(ok ? 'Game saved.' : 'Could not save in this browser.', ok ? 'good' : 'bad'); });
+  $('pQuit').addEventListener('click', () => { doSave(); ui.closePause(); showStart(); });
+  window.addEventListener('visibilitychange', () => { if (document.hidden && game) doSave(); });
+  window.addEventListener('pagehide', () => { if (game) doSave(); });
+}
+
+let hudT = 0, interact = null;
+function frame(dt) {
+  if (!game) { if (input) { input.take('menu'); input.take('phone'); input.take('act'); } renderer.render(scene, camera); return; }
+  const s = game.s;
+  input.enabled = !ui.blocking();
+  input.poll();
+  if (input.take('menu')) {
+    if (ui.phoneOpen) ui.closePhone(); else if (ui.stack) ui.closeMenu(); else if (ui.pauseOpen) ui.closePause(); else if (!ui.startOpen && !ui.stepsOpen) ui.openPause();
+  }
+  if (input.take('phone') && !ui.stack && !ui.pauseOpen && !ui.stepsOpen) ui.togglePhone();
+  if (!ui.blocking()) {
+    player.update(dt, input, game);
+    game.step(dt * TIME_SCALE, 'awake');
+    npcs.update(dt);
+    // what can the player use right now?
+    interact = null;
+    // places win over people unless someone is right next to you
+    let best = null, bd = Infinity;
+    POIS.forEach((p) => { const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z); if (d <= p.r && d < bd) { bd = d; best = p; } });
+    const close = npcs.nearest(player.pos, best ? 1.5 : 3.4);
+    if (close) interact = { type: 'npc', npc: close, text: 'Talk to ' + close.name };
+    else if (best) interact = { type: 'poi', poi: best, text: best.name };
+    ui.setPrompt(interact ? 'E / tap the button: ' + interact.text : '');
+    if (input.take('act') && interact) {
+      if (interact.type === 'npc') talkNpc(game, interact.npc); else openPoi(game, interact.poi);
+    }
+  } else { input.take('act'); }
+  traffic.update(dt, game.tod / 60);
+  env.update(dt, game, camera);
+  player.updateCamera(camera, dt);
+  hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); }
+  renderer.render(scene, camera);
+}
+
+if (!window.__noAutoInit) init();
+window.__permsite = { get game() { return game; }, get player() { return player; }, get npcs() { return npcs; }, ui, frame: (dt) => frame(dt), get input() { return input; } };
