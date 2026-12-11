@@ -19,7 +19,7 @@ You need a free account at https://github.com. Pick **Option A** (no software, e
 1. Unzip `perm-site-campus.zip` on your computer.
 2. On GitHub click the **+** (top right) -> **New repository**. Name it `perm-site-campus`, choose **Public**, then **Create repository**.
 3. On the new empty repository click **uploading an existing file**.
-4. Open the unzipped folder and select **everything inside it** (`index.html`, `css`, `js`, `README.md`, `.nojekyll` and so on). Drag it all into the GitHub page. Do not upload the folder itself, and skip `node_modules` if you have one. Keep the sub-folders (`js/vendor` must stay inside `js`).
+4. Open the unzipped folder and select **everything inside it** (`index.html`, `css`, `js`, `README.md`, `.nojekyll` and so on). Drag it all into the GitHub page. Do not upload the folder itself, and skip `node_modules` if you have one. Keep the sub-folders (everything in `js` must stay inside `js`).
 5. Wait for the uploads to finish, then click **Commit changes**. (GitHub's browser uploader allows up to 100 files at a time; this game is about 30.)
 6. Go to **Settings -> Pages**. Under *Build and deployment* set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, then **Save**.
 7. Wait 1 to 2 minutes and refresh. The page shows your link: `https://YOUR-USERNAME.github.io/perm-site-campus/`
@@ -45,7 +45,7 @@ The site refreshes in a minute or two. Hold Ctrl+F5 (or clear the cache) if you 
 - The repository must be **Public**, and `index.html` must be at the top level of the repository, not inside another folder.
 - Check **Settings -> Pages** shows "Your site is live".
 - The link is case-sensitive and ends with the repository name and a `/`.
-- Open the browser console (F12) to look for red errors. A missing `js/vendor/three.module.min.js` means the `vendor` folder was not uploaded.
+- Open the browser console (F12) to look for red errors. A missing `js/three.module.min.js` means that file was not uploaded.
 
 ## Put it in your Blogger site
 **With the CampusVault template:** open *Theme -> Edit HTML*, search for `GAME_URL` and paste your game address between the quotes. A **Play** link, a homepage banner and a game page appear automatically.
@@ -92,7 +92,7 @@ js/events.js          random events
 js/missions.js        tasks
 js/world.js models.js player.js npc.js vehicles.js weather.js input.js   3D
 js/ui.js smartphone.js save-system.js nav.js data.js state.js util.js
-js/vendor/three.module.min.js   Three.js r160 (MIT licence)
+js/three.module.min.js          Three.js r160 (MIT licence)
 tests/                headless tests (npm install, then npm test)
 ```
 

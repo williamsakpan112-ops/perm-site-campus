@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#102A43">
 <title>PERM SITE CAMPUS</title>
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -70,7 +70,7 @@
 <script>
 /* Start-up check: if the game has not booted after a few seconds, say why instead of showing "Loading..." forever. */
 (function () {
-  var FILES = ['css/style.css','js/main.js','js/vendor/three.module.min.js','js/academic.js','js/actions.js','js/data.js','js/events.js','js/game.js','js/hostel.js','js/input.js','js/missions.js','js/models.js','js/nav.js','js/npc.js','js/player.js','js/save-system.js','js/smartphone.js','js/state.js','js/ui.js','js/util.js','js/vehicles.js','js/weather.js','js/world.js'];
+  var FILES = ['css/style.css','js/main.js','js/three.module.min.js','js/academic.js','js/actions.js','js/data.js','js/events.js','js/game.js','js/hostel.js','js/input.js','js/missions.js','js/models.js','js/nav.js','js/npc.js','js/player.js','js/save-system.js','js/smartphone.js','js/state.js','js/ui.js','js/util.js','js/vehicles.js','js/weather.js','js/world.js'];
   var errs = [];
   window.addEventListener('error', function (e) { errs.push(e.message || 'script error'); });
   window.addEventListener('unhandledrejection', function (e) { errs.push(String(e.reason && e.reason.message || e.reason)); });
