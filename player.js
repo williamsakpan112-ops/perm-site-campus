@@ -11,13 +11,14 @@ export class Player {
     this.pos = this.mesh.position;
     this.cam = { yaw: 0, pitch: 0.42, dist: 11, tx: 0, ty: 0, tz: 0 };
     this.speed = 0;
+    this.indoor = null;
   }
   setPosition(x, z, yaw) {
     this.pos.set(x, 0, z);
     if (yaw !== undefined) this.cam.yaw = yaw;
   }
   blocked(x, z) {
-    const r = 0.6, c = this.world.colliders;
+    const r = 0.6, c = this.indoor ? this.indoor.colliders : this.world.colliders;
     for (let i = 0; i < c.length; i++) { const b = c[i]; if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return true; }
     return false;
   }
@@ -44,7 +45,8 @@ export class Player {
       v *= f;
       const step = v * Math.min(1, len) * dt;
       let nx = this.pos.x + dx * step, nz = this.pos.z + dz * step;
-      nx = Math.max(BOUNDS.x0 + 1, Math.min(BOUNDS.x1 - 1, nx)); nz = Math.max(BOUNDS.z0 + 1, Math.min(BOUNDS.z1 - 1, nz));
+      const B = this.indoor ? this.indoor.bounds : { x0: BOUNDS.x0 + 1, x1: BOUNDS.x1 - 1, z0: BOUNDS.z0 + 1, z1: BOUNDS.z1 - 1 };
+      nx = Math.max(B.x0, Math.min(B.x1, nx)); nz = Math.max(B.z0, Math.min(B.z1, nz));
       if (!this.blocked(nx, this.pos.z)) this.pos.x = nx;
       if (!this.blocked(this.pos.x, nz)) this.pos.z = nz;
       moved = step;
@@ -65,13 +67,15 @@ export class Player {
   }
   updateCamera(camera, dt) {
     const c = this.cam, p = this.pos;
-    const cx = p.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist;
-    const cy = p.y + 1.6 + Math.sin(c.pitch) * c.dist;
-    const cz = p.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist;
+    const dist = this.indoor ? Math.min(c.dist, 6) : c.dist;
+    const cx = p.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist;
+    const cy = p.y + 1.6 + Math.sin(c.pitch) * dist;
+    const cz = p.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist;
     const k = 1 - Math.pow(0.001, dt);
     camera.position.x += (cx - camera.position.x) * k;
     camera.position.y += (Math.max(1.2, cy) - camera.position.y) * k;
     camera.position.z += (cz - camera.position.z) * k;
+    if (this.indoor) { const b = this.indoor.bounds; camera.position.x = Math.max(b.x0 - 0.6, Math.min(b.x1 + 0.6, camera.position.x)); camera.position.z = Math.max(-7.4, Math.min(7.4, camera.position.z)); camera.position.y = Math.min(4.4, camera.position.y); }
     camera.lookAt(p.x, p.y + 1.5, p.z);
   }
 }

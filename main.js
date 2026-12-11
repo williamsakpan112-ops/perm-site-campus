@@ -12,7 +12,9 @@ import { Input } from './input.js';
 import { createUI, buildStart } from './ui.js';
 import { setupPhone } from './smartphone.js';
 import { POIS, POI_BY_ID } from './nav.js';
-import { openPoi, talkNpc } from './actions.js';
+import { openPoi, talkNpc, canEnter } from './actions.js';
+import { buildInterior, disposeInterior } from './interior.js';
+import { startMusic, toggleMusic } from './audio.js';
 import { hasSave, saveGame, loadGame, clearSave } from './save-system.js';
 
 const $ = (id) => document.getElementById(id);
@@ -52,6 +54,7 @@ function resize() {
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 function showStart() {
+  if (room) { disposeInterior(scene, room); room = null; player.indoor = null; }
   ui.startOpen = true; $('hud').hidden = true; $('controls').hidden = true; game = null;
   buildStart(beginNew, beginContinue, hasSave());
 }
@@ -64,6 +67,8 @@ function beginContinue() {
 }
 
 function start(state, extra) {
+  if (room) { disposeInterior(scene, room); room = null; if (player) player.indoor = null; }
+  if (input) { input.take('menu'); input.take('phone'); input.take('act'); }
   if (npcs) npcs.list.forEach((n) => { scene.remove(n.mesh); if (n.carMesh) scene.remove(n.carMesh); });
   const hooks = {
     teleport: (id) => teleport(id),
@@ -109,6 +114,16 @@ function wirePause() {
   window.addEventListener('pagehide', () => { if (game) doSave(); });
 }
 
+let room = null;
+function enterRoom(poi) {
+  ui.fade(); room = buildInterior(scene, poi); player.indoor = room; player.setPosition(room.exit.x, room.exit.z - 2.5, 0);
+  camera.position.set(player.pos.x, 3, player.pos.z + 5); npcs.snap();
+}
+function leaveRoom() {
+  const poi = room.poi; ui.fade(); disposeInterior(scene, room); room = null; player.indoor = null;
+  player.setPosition(poi.x, poi.z + 3.5, 0); camera.position.set(player.pos.x, 6, player.pos.z + 10); npcs.snap();
+}
+window.addEventListener('pointerdown', startMusic); window.addEventListener('keydown', (e) => { startMusic(); if (e.key === 'm' || e.key === 'M') ui.toast(toggleMusic() ? 'Music on' : 'Music off'); });
 let hudT = 0, interact = null;
 function frame(dt) {
   if (!game) { if (input) { input.take('menu'); input.take('phone'); input.take('act'); } renderer.render(scene, camera); return; }
@@ -127,13 +142,19 @@ function frame(dt) {
     interact = null;
     // places win over people unless someone is right next to you
     let best = null, bd = Infinity;
+    if (room) {
+      const ex = Math.hypot(room.exit.x - player.pos.x, room.exit.z - player.pos.z);
+      const h = room.hot.find((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) <= q.r);
+      if (h) interact = { type: 'poi', poi: room.poi, text: h.label }; else if (ex <= room.exit.r) interact = { type: 'exit', text: 'Leave ' + room.poi.name };
+    } else {
     POIS.forEach((p) => { const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z); if (d <= p.r && d < bd) { bd = d; best = p; } });
     const close = npcs.nearest(player.pos, best ? 1.5 : 3.4);
     if (close) interact = { type: 'npc', npc: close, text: 'Talk to ' + close.name };
-    else if (best) interact = { type: 'poi', poi: best, text: best.name };
+    else if (best) interact = { type: 'poi', poi: best, text: best.interior && canEnter(game, best) ? 'Enter ' + best.name : best.name };
+    }
     ui.setPrompt(interact ? 'E / tap the button: ' + interact.text : '');
     if (input.take('act') && interact) {
-      if (interact.type === 'npc') talkNpc(game, interact.npc); else openPoi(game, interact.poi);
+      if (interact.type === 'npc') talkNpc(game, interact.npc); else if (interact.type === 'exit') leaveRoom(); else if (interact.poi.interior && !room && canEnter(game, interact.poi)) enterRoom(interact.poi); else openPoi(game, interact.poi);
     }
   } else { input.take('act'); }
   traffic.update(dt, game.tod / 60);
@@ -144,4 +165,4 @@ function frame(dt) {
 }
 
 if (!window.__noAutoInit) init();
-window.__permsite = { get game() { return game; }, get player() { return player; }, get npcs() { return npcs; }, ui, frame: (dt) => frame(dt), get input() { return input; } };
+window.__permsite = { get game() { return game; }, get player() { return player; }, get npcs() { return npcs; }, ui, frame: (dt) => frame(dt), get input() { return input; }, get room() { return room; } };

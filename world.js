@@ -164,7 +164,7 @@ export function createWorld(scene) {
       if (!blocked(x, z)) pts.push([x, z, 0.8 + rng() * 0.8, rng()]);
     }
     const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.35, 2.4, 6), mat('#6b4a2f'), pts.length);
-    const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2, 0), new THREE.MeshLambertMaterial({ color: '#ffffff' }), pts.length);
+    const crown = new THREE.InstancedMesh(new THREE.BoxGeometry(3.4, 3.4, 3.4), new THREE.MeshLambertMaterial({ color: '#ffffff' }), pts.length);
     const d = new THREE.Object3D(), col = new THREE.Color();
     pts.forEach((p, i) => {
       d.position.set(p[0], 1.2 * p[2], p[1]); d.scale.setScalar(p[2]); d.updateMatrix(); trunk.setMatrixAt(i, d.matrix);

@@ -70,7 +70,7 @@
 <script>
 /* Start-up check: if the game has not booted after a few seconds, say why instead of showing "Loading..." forever. */
 (function () {
-  var FILES = ['style.css','main.js','three.module.min.js','academic.js','actions.js','data.js','events.js','game.js','hostel.js','input.js','missions.js','models.js','nav.js','npc.js','player.js','save-system.js','smartphone.js','state.js','ui.js','util.js','vehicles.js','weather.js','world.js'];
+  var FILES = ['style.css','main.js','three.module.min.js','academic.js','actions.js','data.js','events.js','game.js','hostel.js','input.js','interior.js','audio.js','missions.js','models.js','nav.js','npc.js','player.js','save-system.js','smartphone.js','state.js','ui.js','util.js','vehicles.js','weather.js','world.js'];
   var errs = [];
   window.addEventListener('error', function (e) { errs.push(e.message || 'script error'); });
   window.addEventListener('unhandledrejection', function (e) { errs.push(String(e.reason && e.reason.message || e.reason)); });

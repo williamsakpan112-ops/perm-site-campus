@@ -2,9 +2,20 @@
 import * as THREE from 'three';
 
 const cache = new Map();
+let pix = null;
+function pixelTex() {   // 8x8 noise, nearest-neighbour: the chunky Minecraft look
+  if (pix !== null) return pix;
+  pix = false;
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d');
+    if (x) { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = 205 + Math.floor(Math.random() * 50); x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; x.fillRect(i, j, 1, 1); }
+      pix = new THREE.CanvasTexture(c); pix.magFilter = pix.minFilter = THREE.NearestFilter; pix.generateMipmaps = false; pix.colorSpace = THREE.SRGBColorSpace; }
+  } catch (e) { pix = false; }
+  return pix;
+}
 export function mat(color, opts) {
   const k = color + (opts ? JSON.stringify(opts) : '');
-  if (!cache.has(k)) cache.set(k, new THREE.MeshLambertMaterial(Object.assign({ color }, opts || {})));
+  if (!cache.has(k)) cache.set(k, new THREE.MeshLambertMaterial(Object.assign({ color }, pixelTex() ? { map: pixelTex() } : {}, opts || {})));
   return cache.get(k);
 }
 const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -25,8 +36,8 @@ export function makeHuman(o = {}) {
     const hand = box(0.18, 0.18, 0.2, skin); hand.position.y = -0.78; p.add(hand);
     p.position.set(x, 1.66, 0); g.add(p);
   });
-  const head = box(0.44, 0.46, 0.44, skin); head.position.y = 2.0; g.add(head);
-  const cap = box(0.47, 0.16, 0.47, hair); cap.position.y = 2.2; g.add(cap);
+  const head = box(0.52, 0.52, 0.52, skin); head.position.y = 2.02; g.add(head);
+  const cap = box(0.55, 0.18, 0.55, hair); cap.position.y = 2.24; g.add(cap);
   if (o.bag) { const b = box(0.5, 0.6, 0.22, mat(o.bag)); b.position.set(0, 1.35, -0.3); g.add(b); }
   const buckets = new THREE.Group();
   [-0.58, 0.58].forEach((x) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.35, 8), mat('#2c6fb5')); b.position.set(x, 0.55, 0.1); buckets.add(b); });

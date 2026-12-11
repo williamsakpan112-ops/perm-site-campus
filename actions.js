@@ -22,6 +22,7 @@ function isOpen(g, kind) {
 const hoursText = (kind) => { const o = OPEN[kind]; return fmtClock(o[0] * 60) + ' to ' + fmtClock(o[1] * 60) + (o[2] ? ' (weekdays)' : ''); };
 const fade = (g) => g.ui.fade && g.ui.fade();
 
+export function canEnter(g, poi) { return !(OPEN[poi.kind] && !isOpen(g, poi.kind)); }
 export function openPoi(g, poi) {
   M.notify(g, 'arrive', { poi: poi.id });
   if (OPEN[poi.kind] && !isOpen(g, poi.kind)) {
