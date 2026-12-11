@@ -9,11 +9,12 @@ import { NPCSystem } from './npc.js';
 import { Traffic } from './vehicles.js';
 import { Environment } from './weather.js';
 import { Input } from './input.js';
+import { animateHuman } from './models.js';
 import { createUI, buildStart } from './ui.js';
 import { setupPhone } from './smartphone.js';
 import { POIS, POI_BY_ID } from './nav.js';
 import { openPoi, talkNpc, canEnter } from './actions.js';
-import { buildInterior, disposeInterior } from './interior.js';
+import { buildInterior, disposeInterior, IX } from './interior.js';
 import { startMusic, toggleMusic } from './audio.js';
 import { hasSave, saveGame, loadGame, clearSave } from './save-system.js';
 
@@ -116,6 +117,7 @@ function wirePause() {
 
 let room = null;
 function enterRoom(poi) {
+  seq = null;
   ui.fade(); room = buildInterior(scene, poi); player.indoor = room; player.setPosition(room.exit.x, room.exit.z - 2.5, 0);
   camera.position.set(player.pos.x, 3, player.pos.z + 5); npcs.snap();
 }
@@ -124,10 +126,35 @@ function leaveRoom() {
   player.setPosition(poi.x, poi.z + 3.5, 0); camera.position.set(player.pos.x, 6, player.pos.z + 10); npcs.snap();
 }
 window.addEventListener('pointerdown', startMusic); window.addEventListener('keydown', (e) => { startMusic(); if (e.key === 'm' || e.key === 'M') ui.toast(toggleMusic() ? 'Music on' : 'Music off'); });
+let seq = null;
+const BED = { x: IX - 7.5, z: -4 };
+function bedSeq(fn) {      // walk to the bed, lie down, sleep (time advances), get up
+  if (seq || !room || !['hostel', 'vip'].includes(room.poi.kind)) { fn(); return; }
+  seq = { t: 0, fn, ran: false, fx: player.pos.x, fz: player.pos.z };
+}
+function stepSeq(dt) {
+  const q = seq, p = player.pos, u = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  q.t += dt;
+  if (q.t < 1) {                                   // 1. walk to the bedside
+    p.x = u(q.fx, IX - 5.2, q.t); p.z = u(q.fz, -3.6, q.t); player.mesh.rotation.y = Math.atan2(-1, -0.1);
+    animateHuman(player.mesh, dt * 4, true);
+  } else if (q.t < 1.7) {                          // 2. climb onto the bed and lie down
+    const t = (q.t - 1) / 0.7; p.x = u(IX - 5.2, BED.x, t); p.z = u(-3.6, BED.z, t); p.y = u(0, 1.0, t);
+    player.mesh.rotation.y = 0; player.mesh.rotation.x = u(0, -Math.PI / 2, t); animateHuman(player.mesh, 0, false);
+  } else if (q.t < 3.5) {                          // 3. asleep: Zzz, the clock runs
+    if (!q.zz) { q.zz = true; ui.fade(); ui.toast('Zzz...'); }
+    p.y = 1.0 + Math.sin(q.t * 3) * 0.02;
+    if (q.t > 2.4 && !q.ran) { q.ran = true; q.fn(); }
+  } else if (q.t < 4.3) {                          // 4. wake up and stand beside the bed
+    const t = (q.t - 3.5) / 0.8; p.x = u(BED.x, IX - 5.2, t); p.z = u(BED.z, -2.6, t); p.y = u(1.0, 0, t); player.mesh.rotation.x = u(-Math.PI / 2, 0, t);
+  } else { player.mesh.rotation.x = 0; p.y = 0; p.x = IX - 5.2; p.z = -2.6; if (!q.ran) q.fn(); seq = null; }
+}
 let hudT = 0, interact = null;
 function frame(dt) {
   if (!game) { if (input) { input.take('menu'); input.take('phone'); input.take('act'); } renderer.render(scene, camera); return; }
   const s = game.s;
+  if (!game.bedSequence) game.bedSequence = bedSeq;
+  if (seq) { stepSeq(dt); player.updateCamera(camera, dt); renderer.render(scene, camera); return; }
   input.enabled = !ui.blocking();
   input.poll();
   if (input.take('menu')) {

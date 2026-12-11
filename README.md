@@ -18,3 +18,4 @@ Check that the repository file list shows `index.html`, `style.css`, `main.js`, 
 - Blocky Minecraft-style people, cars and trees.
 - Every building is a walkable 3D room. Walk in with **E** (or the Use button on phones), walk to the bed or counter and press **E** again to use it. Walk to the red door mat and press **E** to leave.
 - Music plays after your first tap or key press. Press **M** to mute.
+- Sleeping: in your hostel room walk to the bed and press **E**, choose Nap or Sleep until morning. Your character walks to the bed, lies down, the clock runs, and you wake up standing beside it.

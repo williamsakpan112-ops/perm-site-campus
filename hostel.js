@@ -35,8 +35,8 @@ export function sleepMenu(g) {
   g.ui.menu({
     title: 'Sleep', text: 'Energy ' + Math.round(g.s.energy) + '%. It is ' + g.clockText() + '.',
     options: [
-      { label: 'Take a nap (2 hours)', run: () => { g.sleep(2, 'You took a nap.'); } },
-      { label: 'Sleep until morning', run: () => { g.sleep('morning'); g.event('morning'); } }
+      { label: 'Take a nap (2 hours)', run: () => { (g.bedSequence || ((f) => f()))(() => g.sleep(2, 'You took a nap.')); } },
+      { label: 'Sleep until morning', run: () => { (g.bedSequence || ((f) => f()))(() => { g.sleep('morning'); g.event('morning'); }); } }
     ]
   });
 }
