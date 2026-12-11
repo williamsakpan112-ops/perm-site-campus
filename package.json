@@ -1,0 +1,15 @@
+{
+  "name": "perm-site-campus",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "PERM SITE CAMPUS - a Nigerian university life simulation (Three.js)",
+  "scripts": {
+    "test": "node tests/run.js && node tests/npc-test.js && node tests/ui-smoke.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0",
+    "three": "0.160.0"
+  }
+}

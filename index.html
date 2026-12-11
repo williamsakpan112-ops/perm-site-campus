@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#102A43">
+<title>PERM SITE CAMPUS</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="hud" hidden>
+  <div class="panel tl">
+    <div id="hudMoney"></div>
+    <div class="bars">
+      <div class="bar"><span>Energy</span><div class="track"><i id="bar_energy"></i></div></div>
+      <div class="bar"><span>Food</span><div class="track"><i id="bar_hunger"></i></div></div>
+      <div class="bar"><span>Clean</span><div class="track"><i id="bar_hygiene"></i></div></div>
+      <div class="bar"><span>Stress</span><div class="track"><i id="bar_stress"></i></div></div>
+      <div class="bar"><span>Phone</span><div class="track"><i id="bar_phone"></i></div></div>
+    </div>
+  </div>
+  <div class="panel tr">
+    <div id="hudClock"></div>
+    <div id="hudStatus"></div>
+  </div>
+</div>
+<div id="prompt" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+
+<div id="controls" hidden>
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div id="rightbtns">
+    <button id="btnMenu" type="button" aria-label="Menu">Menu</button>
+    <button id="btnPhone" type="button" aria-label="Phone">Phone</button>
+    <button id="btnRun" type="button" aria-label="Run">Run</button>
+    <button id="btnAct" type="button" aria-label="Use">Use</button>
+  </div>
+</div>
+
+<div id="modal" class="overlay" hidden><div id="modalBox" class="box" role="dialog" aria-modal="true"></div></div>
+<div id="steps" class="overlay" hidden><div id="stepsBox" class="box"></div></div>
+<div id="ending" class="overlay" hidden><div id="endBox" class="box"></div></div>
+
+<div id="phone" class="overlay" hidden>
+  <div class="phoneFrame">
+    <div class="phoneTop"><b>Phone</b><button id="phoneClose" type="button">Close</button></div>
+    <div id="phoneTabs"></div>
+    <div id="phoneBody"></div>
+  </div>
+</div>
+
+<div id="pause" class="overlay" hidden>
+  <div class="box">
+    <h2>Paused</h2>
+    <div class="mopts">
+      <button id="pResume" class="mopt" type="button"><span class="ml">Resume</span></button>
+      <button id="pSave" class="mopt" type="button"><span class="ml">Save game</span></button>
+      <button id="pQuit" class="mopt" type="button"><span class="ml">Save and quit to title</span></button>
+    </div>
+    <p class="help"><b>Controls</b> &mdash; Move: W A S D or arrows &middot; Run: Shift &middot; Look: drag the mouse &middot; Use / talk: E &middot; Phone: P &middot; Menu: Esc</p>
+  </div>
+</div>
+
+<div id="start" class="overlay start"><div id="startBox" class="box wide"><p class="mtext">Loading...</p></div></div>
+<div id="fade"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
