@@ -67,6 +67,25 @@
 <div id="start" class="overlay start"><div id="startBox" class="box wide"><p class="mtext">Loading...</p></div></div>
 <div id="fade"></div>
 
+<script>
+/* Start-up check: if the game has not booted after a few seconds, say why instead of showing "Loading..." forever. */
+(function () {
+  var FILES = ['css/style.css','js/main.js','js/vendor/three.module.min.js','js/academic.js','js/actions.js','js/data.js','js/events.js','js/game.js','js/hostel.js','js/input.js','js/missions.js','js/models.js','js/nav.js','js/npc.js','js/player.js','js/save-system.js','js/smartphone.js','js/state.js','js/ui.js','js/util.js','js/vehicles.js','js/weather.js','js/world.js'];
+  var errs = [];
+  window.addEventListener('error', function (e) { errs.push(e.message || 'script error'); });
+  window.addEventListener('unhandledrejection', function (e) { errs.push(String(e.reason && e.reason.message || e.reason)); });
+  function show(html) { var b = document.getElementById('startBox'); if (b) b.innerHTML = '<h2>The game could not start</h2>' + html; }
+  setTimeout(function () {
+    if (window.__permsiteBooted) return;
+    if (location.protocol === 'file:') { show('<p class="mtext">Do not open index.html by double-clicking it. Run <b>python3 -m http.server 8000</b> in this folder and open http://localhost:8000, or use the GitHub Pages link.</p>'); return; }
+    Promise.all(FILES.map(function (f) { return fetch(f, { method: 'HEAD' }).then(function (r) { return r.ok ? null : f; }, function () { return f; }); })).then(function (r) {
+      var missing = r.filter(Boolean);
+      if (missing.length) show('<p class="mtext">These files are missing from the website. Upload them again, keeping the folder structure:</p><p class="mtext"><b>' + missing.join('<br>') + '</b></p>');
+      else show('<p class="mtext">All files are present, but the game stopped with an error:</p><p class="mtext"><b>' + (errs[0] || 'unknown error (press F12 and open the Console tab)') + '</b></p>');
+    });
+  }, 6000);
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
