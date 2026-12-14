@@ -11,7 +11,7 @@ import { Environment } from './weather.js';
 import { Input } from './input.js';
 import { animateHuman } from './models.js';
 import { createUI, buildStart } from './ui.js';
-import { setupPhone } from './smartphone.js';
+import { setupPhone, drawCampusMap } from './smartphone.js';
 import { POIS, POI_BY_ID } from './nav.js';
 import { openPoi, talkNpc, canEnter } from './actions.js';
 import { buildInterior, disposeInterior, IX } from './interior.js';
@@ -38,7 +38,7 @@ function init() {
   world = createWorld(scene);
   env = new Environment(scene, world);
   traffic = new Traffic(scene);
-  player = new Player(scene, world);
+  player = new Player(scene, world); player.traffic = traffic;
   input = new Input($('scene'));
   setupPhone(ui, () => (player ? { x: player.pos.x, z: player.pos.z } : null), SITE);
   resize(); window.addEventListener('resize', resize);
@@ -68,6 +68,7 @@ function beginContinue() {
 }
 
 function start(state, extra) {
+  seq = null; stand();
   if (room) { disposeInterior(scene, room); room = null; if (player) player.indoor = null; }
   if (input) { input.take('menu'); input.take('phone'); input.take('act'); }
   if (npcs) npcs.list.forEach((n) => { scene.remove(n.mesh); if (n.carMesh) scene.remove(n.carMesh); });
@@ -129,22 +130,86 @@ function wirePause() {
 
 let room = null;
 function enterRoom(poi) {
+  stand();
   seq = null;
   ui.fade(); room = buildInterior(scene, poi); player.indoor = room; player.setPosition(room.exit.x, room.exit.z - 2.5, 0);
   camera.position.set(player.pos.x, 3, player.pos.z + 5); npcs.snap();
 }
 function leaveRoom() {
+  stand();
   const poi = room.poi; ui.fade(); disposeInterior(scene, room); room = null; player.indoor = null;
   stepOutside(poi); npcs.snap();
+}
+$('btnSit').addEventListener('click', () => setPose('sit'));
+$('btnSleep').addEventListener('click', () => setPose('sleep'));
+window.addEventListener('keydown', (e) => { if (e.key === 'c') setPose('sit'); if (e.key === 'z') setPose('sleep'); });
+let mapOpen = false, talkTo = null;
+const baseBlocking = ui.blocking.bind(ui);
+ui.blocking = () => mapOpen || baseBlocking();
+const showMap = (on) => { mapOpen = on && !!game; $('bigmap').hidden = !mapOpen; if (mapOpen) drawCampusMap($('bigMapCv'), game, player.pos, true); };
+ui.openMap = () => { if (ui.phoneOpen) ui.closePhone(); showMap(true); };
+$('miniMap').addEventListener('click', () => { if (!ui.blocking()) showMap(true); });
+$('mapClose').addEventListener('click', () => showMap(false));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mapOpen) { showMap(false); if (input) input.take('menu'); } });
+const setHidden = (h) => { document.body.classList.toggle('compact', h); $('btnHide').textContent = h ? 'Show' : 'Hide'; try { localStorage.setItem('permsite-compact', h ? '1' : ''); } catch (e) { /* not saved */ } };
+$('btnHide').addEventListener('click', () => setHidden(!document.body.classList.contains('compact')));
+try { setHidden(!!localStorage.getItem('permsite-compact')); } catch (e) { /* storage blocked */ }
+const talk = () => { if (game && talkTo && !seq && !ui.blocking()) { stand(); talkNpc(game, talkTo); } };
+$('btnTalk').addEventListener('click', talk);
+window.addEventListener('keydown', (e) => { if (e.key === 't') talk(); });
+function updateTalk() {
+  talkTo = room || ui.blocking() ? null : npcs.nearest(player.pos, 4);
+  if (talkTo && (game.s.casualties || {})[talkTo.id]) talkTo = null;
+  const b = $('btnTalk'); b.hidden = !talkTo; if (talkTo) b.textContent = 'Talk to ' + talkTo.name;
 }
 window.addEventListener('pointerdown', startMusic); window.addEventListener('keydown', (e) => { startMusic(); if (e.key === 'm' || e.key === 'M') ui.toast(toggleMusic() ? 'Music on' : 'Music off'); });
 let seq = null;
 const BED = { x: IX - 7.5, z: -4 };
 function bedSeq(fn) {      // walk to the bed, lie down, sleep (time advances), get up
+  stand();
   if (seq || !room || !['hostel', 'vip'].includes(room.poi.kind)) { fn(); return; }
   seq = { t: 0, fn, ran: false, fx: player.pos.x, fz: player.pos.z };
 }
+function playerHit(speed) { stand(); seq = { t: 0, hit: speed }; game.toast('A vehicle hit you!', 'bad'); }
+let pose = null;                                   // null, 'sit' or 'sleep'
+const hasBed = () => room && ['hostel', 'vip'].includes(room.poi.kind);
+const bedSide = () => (player.pos.x < IX ? -1 : 1);
+const nearBed = () => hasBed() && Math.hypot(Math.abs(player.pos.x - IX) - 7.5, player.pos.z + 4.5) < 4;
+function stand() {
+  if (!pose) return;
+  player.mesh.rotation.x = 0; player.pos.set(pose.x, 0, pose.z); pose = null;
+}
+function setPose(kind) {
+  if (!game || seq || ui.blocking()) return;
+  if (pose) { const same = pose.kind === kind; stand(); if (same) return; }
+  if (kind === 'sleep' && !nearBed()) { ui.toast('Go close to a bed in your hostel room to sleep.'); return; }
+  pose = { kind, x: player.pos.x, z: player.pos.z, bed: nearBed() ? bedSide() : 0 };
+}
+function applyPose(dt) {
+  const u = player.mesh.userData, p = player.pos;
+  if (pose.kind === 'sleep') {
+    p.set(IX + pose.bed * 7.5, 1.0, -4); player.mesh.rotation.set(-Math.PI / 2, 0, 0);
+    game.step(dt * 20, 'sleep');
+    return;
+  }
+  u.legL.rotation.x = u.legR.rotation.x = -Math.PI / 2; u.armL.rotation.x = u.armR.rotation.x = -0.35;
+  if (pose.bed) { p.set(IX + pose.bed * 6.3, 0.1, -4); player.mesh.rotation.y = -pose.bed * Math.PI / 2; }
+  else p.y = -0.6;
+  game.mod('stress', -dt * 0.5);
+}
 function stepSeq(dt) {
+  if (seq.hit) {
+    seq.t += dt; player.mesh.rotation.x = -Math.PI / 2; player.pos.y = 0.25;
+    if (seq.t < 2) return;
+    const bad = seq.hit >= 10, fee = bad ? 5000 : 1500;
+    seq = null; player.mesh.rotation.x = 0;
+    if (room) return;
+    ui.fade(); teleport('clinic');
+    const paid = game.pay(fee);
+    game.advance(bad ? 720 : 240, 'sleep'); game.s.energy = Math.max(game.s.energy, 30); game.mod('stress', bad ? 25 : 10);
+    game.toast((bad ? 'You were badly injured' : 'You were injured') + ' and treated at the Medical Centre.' + (paid ? '' : ' You could not pay the bill.'), 'bad');
+    return;
+  }
   const q = seq, p = player.pos, u = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
   q.t += dt;
   if (q.t < 1) {                                   // 1. walk to the bedside
@@ -174,9 +239,12 @@ function frame(dt) {
   }
   if (input.take('phone') && !ui.stack && !ui.pauseOpen && !ui.stepsOpen) ui.togglePhone();
   if (!ui.blocking()) {
+    if (pose && (Math.hypot(input.mx, input.mz) > 0.2 || input.pressed.act)) stand();
+    if (pose) { input.mx = 0; input.mz = 0; }
     player.update(dt, input, game);
+    if (pose) applyPose(dt);
     game.step(dt * TIME_SCALE, 'awake');
-    npcs.update(dt, player.pos);
+    npcs.update(dt, player.pos, traffic);
     // what can the player use right now?
     interact = null;
     // places win over people unless someone is right next to you
@@ -196,10 +264,19 @@ function frame(dt) {
       if (interact.type === 'npc') talkNpc(game, interact.npc); else if (interact.type === 'exit') leaveRoom(); else if (interact.poi.interior && !room && canEnter(game, interact.poi)) enterRoom(interact.poi); else openPoi(game, interact.poi);
     }
   } else { input.take('act'); }
-  traffic.update(dt, game.tod / 60);
+  if (!ui.blocking()) {                             // traffic waits while a menu is open
+    const people = npcs.list.filter((n) => n.mesh.visible && !n.driving && !(s.casualties || {})[n.id]).map((n) => ({ x: n.x, z: n.z, npc: n }));
+    if (!room) people.push({ x: player.pos.x, z: player.pos.z });
+    traffic.update(dt, game.tod / 60, people, (p, speed) => { if (p.npc) npcs.hit(p.npc, speed); else if (!seq) playerHit(speed); });
+    const bodies = npcs.list.filter((n) => n.mesh.visible && !n.driving).map((n) => ({ x: n.x, z: n.z, pad: (s.casualties || {})[n.id] ? 1.7 : 0, apply: (x, z) => { n.x = x; n.z = z; n.mesh.position.x = x; n.mesh.position.z = z; } }));
+    if (!room) bodies.push({ x: player.pos.x, z: player.pos.z, apply: (x, z) => { player.pos.x = x; player.pos.z = z; } });
+    traffic.separate(bodies, npcs.list.filter((n) => n.driving && n.carMesh.visible).map((n) => ({ mesh: n.carMesh, half: 2.25, wide: 1.15 })));
+  }
   env.update(dt, game, camera);
   player.updateCamera(camera, dt);
-  hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); }
+  const bb = $('btnSleep'); if (bb) bb.style.visibility = hasBed() ? 'visible' : 'hidden';
+  updateTalk();
+  hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); drawCampusMap($('miniMap'), game, room ? room.poi : player.pos, false); }
   renderer.render(scene, camera);
 }
 

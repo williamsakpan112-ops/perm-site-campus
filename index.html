@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#102A43">
 <title>PERM SITE CAMPUS</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 </head>
 <body>
@@ -25,16 +25,22 @@
   <div class="panel tr">
     <div id="hudClock"></div>
     <div id="hudStatus"></div>
+    <canvas id="miniMap" width="290" height="220" aria-label="Open the map"></canvas>
   </div>
 </div>
 <div id="prompt" hidden></div>
+<div id="bigmap" class="overlay" hidden><div class="box wide"><canvas id="bigMapCv" width="580" height="440"></canvas><p class="help">Orange dot: you. Orange square: your hostel.</p><button id="mapClose" class="mclose primary" type="button">Close map</button></div></div>
 <div id="toasts" aria-live="polite"></div>
 
 <div id="controls" hidden>
   <div id="joy"><div id="joyKnob"></div></div>
+  <button id="btnHide" type="button">Hide</button>
+  <button id="btnTalk" type="button" hidden>Talk</button>
   <div id="rightbtns">
     <button id="btnMenu" type="button" aria-label="Menu">Menu</button>
     <button id="btnPhone" type="button" aria-label="Phone">Phone</button>
+    <button id="btnSit" type="button">Sit</button>
+    <button id="btnSleep" type="button">Sleep</button>
     <button id="btnRun" type="button" aria-label="Run">Run</button>
     <button id="btnAct" type="button" aria-label="Use">Use</button>
   </div>
@@ -86,6 +92,6 @@
   }, 6000);
 })();
 </script>
-<script type="module" src="main.js?v=4"></script>
+<script type="module" src="main.js?v=6"></script>
 </body>
 </html>

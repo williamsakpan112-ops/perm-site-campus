@@ -18,6 +18,7 @@ export class Player {
     if (yaw !== undefined) this.cam.yaw = yaw;
   }
   blocked(x, z) {
+    if (!this.indoor && this.traffic && this.traffic.at(x, z) && !this.traffic.at(this.pos.x, this.pos.z)) return true;
     const r = 0.6, c = this.indoor ? this.indoor.colliders : this.world.colliders;
     for (let i = 0; i < c.length; i++) { const b = c[i]; if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return true; }
     return false;

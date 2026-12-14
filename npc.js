@@ -127,9 +127,18 @@ export class NPCSystem {
   }
 
   // ---- per frame ----
-  update(dt, player) {
-    const tod = todOf(this.game.s);
+  update(dt, player, traffic) {
+    const tod = todOf(this.game.s), hurt = this.game.s.casualties || {};
     this.list.forEach((n) => {
+      const h = hurt[n.id];
+      if (h) {
+        if (!h.dead && this.game.s.t >= h.until) { delete hurt[n.id]; n.mesh.rotation.x = 0; this.place(n, this.entry(n, tod)); }
+        else {
+          n.downT = (n.downT || 0) - dt;
+          n.mesh.visible = n.downT > 0; if (n.carMesh) n.carMesh.visible = false;
+          return;
+        }
+      }
       const e = this.entry(n, tod);
       if (n.target !== e.poi || n.targetOut !== e.out) {
         n.target = e.poi; n.targetOut = e.out; n.stroll = null; n.home0 = null;
@@ -142,6 +151,12 @@ export class NPCSystem {
         const q = n.path[0], dx = q.x - n.x, dz = q.z - n.z, d = Math.hypot(dx, dz);
         const v = (n.driving ? 14 : n.speed) * dt;
         if (d <= v) { n.x = q.x; n.z = q.z; n.path.shift(); if (!n.path.length) { n.loc = e.poi; n.driving = false; this.visual(n, e, true); } }
+        else if (n.driving && this.personAhead(n, dx / d, dz / d, player)) { /* brake and wait */ }
+        else if (!n.driving && traffic && traffic.at(n.x + dx / d * v, n.z + dz / d * v, 0)) {
+          const m = traffic.at(n.x + dx / d * v, n.z + dz / d * v, 0).mesh, s = Math.sin(m.rotation.y), c = Math.cos(m.rotation.y);
+          const side = (n.x - m.position.x) * c - (n.z - m.position.z) * s >= 0 ? 1 : -1;   // step around it
+          n.x += c * side * v; n.z -= s * side * v;
+        }
         else { n.x += dx / d * v; n.z += dz / d * v; const ang = Math.atan2(dx, dz); const m = n.driving ? n.carMesh : n.mesh; m.rotation.y = ang; }
         if (n.driving) { n.carMesh.position.set(n.x, 0, n.z); animateHuman(n.mesh, 0, false); }
         else { n.mesh.position.set(n.x, 0, n.z); animateHuman(n.mesh, v, true); }
@@ -165,6 +180,17 @@ export class NPCSystem {
     n.x += dx / d * v; n.z += dz / d * v;
     n.mesh.position.set(n.x, 0, n.z); n.mesh.rotation.y = Math.atan2(dx, dz);
     animateHuman(n.mesh, v, true);
+  }
+  personAhead(n, ux, uz, player) {
+    const ahead = (p) => { const f = (p.x - n.x) * ux + (p.z - n.z) * uz; return f > 0 && f < 4.5 && Math.abs((p.x - n.x) * uz - (p.z - n.z) * ux) < 1.5; };
+    return (player && ahead(player)) || this.list.some((o) => o !== n && !o.driving && o.mesh.visible && ahead(o));
+  }
+  // knocked down by a vehicle: a day in hospital, or death after a very hard hit
+  hit(n, speed) {
+    const s = this.game.s, dead = speed >= 10;
+    (s.casualties || (s.casualties = {}))[n.id] = { dead, until: s.t + 1440 };
+    n.downT = 4; n.path = []; n.mesh.rotation.x = -Math.PI / 2; n.mesh.position.y = 0.25;
+    this.game.toast(dead ? n.name + ' was hit by a vehicle and did not survive.' : n.name + ' was hit and taken to the Medical Centre.', 'bad');
   }
   nearest(pos, max = 3.4) {
     let best = null, bd = max;

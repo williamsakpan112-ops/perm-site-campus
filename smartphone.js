@@ -7,7 +7,25 @@ import * as M from './missions.js';
 import { POI_BY_ID } from './nav.js';
 
 const $ = (id) => document.getElementById(id);
-const TABS = [['home', 'Home'], ['msg', 'Messages'], ['time', 'Timetable'], ['portal', 'Portal'], ['tasks', 'Tasks'], ['bank', 'Bank'], ['map', 'Map'], ['cv', 'CampusVault']];
+const TABS = [['home', 'Home'], ['msg', 'Messages'], ['time', 'Timetable'], ['portal', 'Portal'], ['tasks', 'Tasks'], ['bank', 'Bank'], ['cv', 'CampusVault']];
+
+export function drawCampusMap(cv, g, pos, labels) {
+        const c = cv.getContext('2d'); if (!c) return;
+        const W = cv.width, H = cv.height;
+        const X = (x) => (x - BOUNDS.x0) / (BOUNDS.x1 - BOUNDS.x0) * W, Z = (z) => (z - BOUNDS.z0) / (BOUNDS.z1 - BOUNDS.z0) * H;
+        c.fillStyle = '#dfeadb'; c.fillRect(0, 0, W, H);
+        c.strokeStyle = '#8aa6c1'; c.lineWidth = ROAD_HALF * 2 * W / (BOUNDS.x1 - BOUNDS.x0);
+        ROADS.forEach((r) => { c.beginPath(); if (r.a === 'h') { c.moveTo(X(r.from), Z(r.c)); c.lineTo(X(r.to), Z(r.c)); } else { c.moveTo(X(r.c), Z(r.from)); c.lineTo(X(r.c), Z(r.to)); } c.stroke(); });
+        c.font = 'bold 14px sans-serif'; c.textAlign = 'center';
+        BUILDINGS.forEach((bd) => {
+          c.fillStyle = bd.id === g.s.hostel.id ? '#F59E0B' : '#102A43';
+          c.fillRect(X(bd.x - bd.w / 2), Z(bd.z - bd.d / 2), bd.w * W / 290, bd.d * H / 220);
+          c.fillStyle = '#102A43'; if (labels) c.fillText(bd.name.split(' (')[0].replace('Students Union Building', 'Union').replace('Lecture Theatres', 'Lecture Th.').replace('Engineering Workshop', 'Workshop').replace('Campus Bank and ATM', 'Bank').replace('Chapel and Fellowship Hall', 'Chapel').replace('Mama Put Food Court', 'Canteen').replace('Executive Lodge', 'VIP Lodge'), X(bd.x), Z(bd.z - bd.d / 2) - 3);
+        });
+        OPEN_POIS.forEach((p) => { c.fillStyle = '#2a6fb8'; c.beginPath(); c.arc(X(p.x), Z(p.z), 4, 0, 7); c.fill(); });
+        const pp = pos;
+        if (pp) { c.fillStyle = '#F59E0B'; c.strokeStyle = '#102A43'; c.lineWidth = 2; c.beginPath(); c.arc(X(pp.x), Z(pp.z), labels ? 8 : 18, 0, 7); c.fill(); c.stroke(); }
+}
 
 export function setupPhone(ui, getPlayerPos, siteUrl) {
   let tab = 'home', mapTimer = null;
@@ -15,6 +33,7 @@ export function setupPhone(ui, getPlayerPos, siteUrl) {
 
   function open(t) {
     const g = ui.game; if (!g) return;
+    if (t === 'map') { ui.openMap(); return; }
     if (g.s.phone <= 0) { g.toast('Your phone is dead. Charge it.', 'bad'); return; }
     ui.phoneOpen = true; root.hidden = false; show(t || tab);
   }
@@ -91,28 +110,6 @@ export function setupPhone(ui, getPlayerPos, siteUrl) {
         (s.pendingCash.length ? row('Allowance on the way', naira(s.pendingCash.reduce((a, c) => a + c.amt, 0))) : '') +
         '<p class="psub">Allowance is paid into your account every 14 days. It can be late. Withdraw cash at the Campus Bank or pay by transfer when you have no cash (small fee).</p>' +
         row('Earned so far', naira(s.stats.earned)) + row('Spent so far', naira(s.stats.spent));
-    },
-    map(g, b) {
-      b.innerHTML = '<h3>Campus map</h3><canvas id="mapCv" width="580" height="440"></canvas><p class="psub">Orange dot: you. Squares: places. Blue: roads.</p>';
-      const draw = () => {
-        const cv = $('mapCv'); if (!cv) return;
-        const c = cv.getContext('2d'); if (!c) return;
-        const W = cv.width, H = cv.height;
-        const X = (x) => (x - BOUNDS.x0) / (BOUNDS.x1 - BOUNDS.x0) * W, Z = (z) => (z - BOUNDS.z0) / (BOUNDS.z1 - BOUNDS.z0) * H;
-        c.fillStyle = '#dfeadb'; c.fillRect(0, 0, W, H);
-        c.strokeStyle = '#8aa6c1'; c.lineWidth = ROAD_HALF * 2 * W / (BOUNDS.x1 - BOUNDS.x0);
-        ROADS.forEach((r) => { c.beginPath(); if (r.a === 'h') { c.moveTo(X(r.from), Z(r.c)); c.lineTo(X(r.to), Z(r.c)); } else { c.moveTo(X(r.c), Z(r.from)); c.lineTo(X(r.c), Z(r.to)); } c.stroke(); });
-        c.font = '11px sans-serif'; c.textAlign = 'center';
-        BUILDINGS.forEach((bd) => {
-          c.fillStyle = bd.id === g.s.hostel.id ? '#F59E0B' : '#102A43';
-          c.fillRect(X(bd.x - bd.w / 2), Z(bd.z - bd.d / 2), bd.w * W / 290, bd.d * H / 220);
-          c.fillStyle = '#102A43'; c.fillText(bd.name.split(' (')[0].replace('Students Union Building', 'Union').replace('Lecture Theatres', 'Lecture Th.').replace('Engineering Workshop', 'Workshop').replace('Campus Bank and ATM', 'Bank').replace('Chapel and Fellowship Hall', 'Chapel').replace('Mama Put Food Court', 'Canteen').replace('Executive Lodge', 'VIP Lodge'), X(bd.x), Z(bd.z - bd.d / 2) - 3);
-        });
-        OPEN_POIS.forEach((p) => { c.fillStyle = '#2a6fb8'; c.beginPath(); c.arc(X(p.x), Z(p.z), 4, 0, 7); c.fill(); });
-        const pp = getPlayerPos();
-        if (pp) { c.fillStyle = '#F59E0B'; c.strokeStyle = '#102A43'; c.lineWidth = 2; c.beginPath(); c.arc(X(pp.x), Z(pp.z), 7, 0, 7); c.fill(); c.stroke(); }
-      };
-      draw(); mapTimer = setInterval(draw, 500);
     },
     cv(g, b) {
       const base = siteUrl ? siteUrl.replace(/\/$/, '') : '';
