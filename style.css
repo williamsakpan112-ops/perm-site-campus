@@ -44,6 +44,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (pointer:coarse){#joy{display:block}}
 @media (pointer:fine){#btnAct{width:auto;height:auto;border-radius:10px;font-size:15px}}
 
+@media (pointer:coarse) and (max-width:600px){
+  .panel{padding:7px 8px;font-size:12px}
+  .tl{min-width:0;width:calc(50% - 14px)}
+  .tr{max-width:calc(50% - 14px)}
+  #hudMoney .sub{display:block;margin-left:0}
+  #rightbtns{display:grid;grid-template-columns:64px 88px;gap:10px;align-items:end;justify-items:stretch}
+  #rightbtns button{padding:10px 4px;min-height:48px}
+  #btnAct{width:88px;height:88px}
+  #prompt{bottom:calc(192px + env(safe-area-inset-bottom))}
+}
+
 /* ---------- dialogs ---------- */
 .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(7,18,30,.72);touch-action:auto}
 .overlay.start{background:linear-gradient(180deg,#0A1C2E,#102A43);z-index:40}
@@ -112,3 +123,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .2s}
 #fade.on{opacity:.92}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* top panels share one row, so they can never cover each other */
+#hud{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+#hud .panel{position:static;flex:0 1 auto;width:auto;min-width:0;max-width:calc(50% - 4px);overflow-wrap:anywhere}
+#hud .tl{flex:1 1 0;max-width:220px}
+#hudMoney .sub{display:block;margin-left:0}

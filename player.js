@@ -71,7 +71,7 @@ export class Player {
     const cx = p.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist;
     const cy = p.y + 1.6 + Math.sin(c.pitch) * dist;
     const cz = p.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist;
-    const k = 1 - Math.pow(0.001, dt);
+    const k = 1 - Math.pow(0.00000001, dt);
     camera.position.x += (cx - camera.position.x) * k;
     camera.position.y += (Math.max(1.2, cy) - camera.position.y) * k;
     camera.position.z += (cz - camera.position.z) * k;

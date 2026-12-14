@@ -31,7 +31,7 @@ function init() {
   try {
     renderer = (window.__makeRenderer || ((c) => new THREE.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' })))($('scene'));
   } catch (e) { fail('Your browser or device does not support 3D graphics (WebGL). Try Chrome or Firefox.'); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(60, 1, 0.5, 420);
@@ -47,7 +47,7 @@ function init() {
   showStart();
   window.__permsiteBooted = true;
   let last = performance.now();
-  const loop = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); };
+  const loop = (now) => { const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; frame(dt); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 function resize() {
@@ -164,7 +164,7 @@ function frame(dt) {
   if (!ui.blocking()) {
     player.update(dt, input, game);
     game.step(dt * TIME_SCALE, 'awake');
-    npcs.update(dt);
+    npcs.update(dt, player.pos);
     // what can the player use right now?
     interact = null;
     // places win over people unless someone is right next to you

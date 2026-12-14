@@ -97,8 +97,8 @@ export class NPCSystem {
   // ---- placement ----
   place(n, e) {
     const poi = POI_BY_ID[e.poi];
-    n.loc = e.poi; n.target = e.poi; n.path = []; n.driving = false;
-    n.x = poi.x + (e.out ? n.jx : 0); n.z = poi.z + (e.out ? n.jz : 0);
+    n.loc = e.poi; n.target = e.poi; n.targetOut = e.out; n.path = []; n.stroll = null; n.driving = false;
+    n.home0 = null; n.x = poi.x + (e.out ? n.jx : 0); n.z = poi.z + (e.out ? n.jz : 0);
     this.visual(n, e, true);
   }
   visual(n, e, arrived) {
@@ -127,12 +127,12 @@ export class NPCSystem {
   }
 
   // ---- per frame ----
-  update(dt) {
+  update(dt, player) {
     const tod = todOf(this.game.s);
     this.list.forEach((n) => {
       const e = this.entry(n, tod);
       if (n.target !== e.poi || n.targetOut !== e.out) {
-        n.target = e.poi; n.targetOut = e.out;
+        n.target = e.poi; n.targetOut = e.out; n.stroll = null; n.home0 = null;
         if (n.loc !== e.poi || n.inside || n.away) {
           if (n.away) { const d = POI_BY_ID[n.loc]; n.x = d.x; n.z = d.z; }
           this.route(n, e);
@@ -146,8 +146,25 @@ export class NPCSystem {
         if (n.driving) { n.carMesh.position.set(n.x, 0, n.z); animateHuman(n.mesh, 0, false); }
         else { n.mesh.position.set(n.x, 0, n.z); animateHuman(n.mesh, v, true); }
         if (n.cls === 'poor' && n.target === 'home') n.mesh.userData.buckets.visible = false;
-      } else if (n.mesh.visible) animateHuman(n.mesh, 0, false);
+      } else if (n.mesh.visible) this.idle(n, dt, player);
     });
+  }
+  // People waiting outdoors take short strolls around their spot instead of standing frozen.
+  idle(n, dt, player) {
+    if (!n.home0) { n.home0 = { x: n.x, z: n.z }; n.wait = 1 + Math.random() * 5; }
+    const close = player && Math.hypot(n.x - player.x, n.z - player.z) < 3.5;   // stop so the player can talk
+    if (close) { animateHuman(n.mesh, 0, false); return; }
+    if (!n.stroll) {
+      animateHuman(n.mesh, 0, false);
+      n.wait -= dt;
+      if (n.wait <= 0) n.stroll = { x: n.home0.x + (Math.random() - 0.5) * 5, z: n.home0.z + Math.random() * 3 };
+      return;
+    }
+    const dx = n.stroll.x - n.x, dz = n.stroll.z - n.z, d = Math.hypot(dx, dz), v = 1.6 * dt;
+    if (d <= v) { n.stroll = null; n.wait = 2 + Math.random() * 5; return; }
+    n.x += dx / d * v; n.z += dz / d * v;
+    n.mesh.position.set(n.x, 0, n.z); n.mesh.rotation.y = Math.atan2(dx, dz);
+    animateHuman(n.mesh, v, true);
   }
   nearest(pos, max = 3.4) {
     let best = null, bd = max;

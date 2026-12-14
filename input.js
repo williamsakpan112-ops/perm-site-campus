@@ -22,13 +22,13 @@ export class Input {
     // mouse drag to turn the camera, wheel to zoom
     let drag = null;
     canvas.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.4 && e.clientY > window.innerHeight * 0.4) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove', (e) => {
       if (!drag || drag.id !== e.pointerId) return;
-      this.lookDX += e.clientX - drag.x; this.lookDY += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      const g = e.pointerType === 'touch' ? 1.5 : 1;
+      this.lookDX += (e.clientX - drag.x) * g; this.lookDY += (e.clientY - drag.y) * g; drag.x = e.clientX; drag.y = e.clientY;
     });
     const end = (e) => { if (drag && drag.id === e.pointerId) drag = null; };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
