@@ -83,6 +83,11 @@ function start(state, extra) {
   const home = POI_BY_ID[state.hostel.id] || POI_BY_ID.hostelA;
   if (extra && extra.x !== undefined) player.setPosition(extra.x, extra.z, extra.yaw || 0); else { player.setPosition(home.x, home.z + 4, 0); }
   camera.position.set(player.pos.x, 8, player.pos.z + 12);
+  if (!extra) stepOutside(home);
+  else if (player.blocked(player.pos.x, player.pos.z)) {
+    const far = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
+    stepOutside(POIS.filter((p) => p.interior).sort((a, b) => far(a) - far(b))[0]);
+  }
   ui.startOpen = false; $('start').hidden = true; $('hud').hidden = false; $('controls').hidden = false;
   ui.refresh();
   if (!extra) welcome();
@@ -94,6 +99,13 @@ function welcome() {
     title: 'Welcome to Perm Site Campus', text: 'You are ' + s.name + ', a ' + d.name + ' student. It is Monday, the first day of the semester.\n\nFirst things first:\n1. Go to the Admin Block, pay your school fees and register your courses.\n2. Pay your hostel rent before it is due.\n3. Check your timetable on the phone (P). Be at the Lecture Theatres on time.\n4. Eat, sleep, fetch water and watch your money.\n\nWalking takes time. Keke and the shuttle are faster but cost money.',
     options: [{ label: 'Open the campus map', run: () => ui.openPhone('map') }, { label: 'Let me get started', run: () => {} }]
   });
+}
+// Put the player on the street side of a building's door, whichever way the door faces.
+function stepOutside(poi) {
+  const dx = poi.x - poi.bld.x, dz = poi.z - poi.bld.z, side = Math.abs(dx) > Math.abs(dz);
+  const ox = side ? Math.sign(dx) : 0, oz = side ? 0 : Math.sign(dz);
+  player.setPosition(poi.x + ox * 3, poi.z + oz * 3, Math.atan2(ox, oz));
+  camera.position.set(player.pos.x + ox * 10, 6, player.pos.z + oz * 10);
 }
 function teleport(id) {
   const p = POI_BY_ID[id]; if (!p) return;
@@ -123,7 +135,7 @@ function enterRoom(poi) {
 }
 function leaveRoom() {
   const poi = room.poi; ui.fade(); disposeInterior(scene, room); room = null; player.indoor = null;
-  player.setPosition(poi.x, poi.z + 3.5, 0); camera.position.set(player.pos.x, 6, player.pos.z + 10); npcs.snap();
+  stepOutside(poi); npcs.snap();
 }
 window.addEventListener('pointerdown', startMusic); window.addEventListener('keydown', (e) => { startMusic(); if (e.key === 'm' || e.key === 'M') ui.toast(toggleMusic() ? 'Music on' : 'Music off'); });
 let seq = null;

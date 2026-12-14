@@ -32,6 +32,7 @@ export class Player {
     const len = Math.hypot(mx, mz);
     if (len > 1) { mx /= len; mz /= len; }
     let moved = 0;
+    const ox = this.pos.x, oz = this.pos.z;
     if (len > 0.08) {
       const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw);
       let dx = fx * mz + rx * mx, dz = fz * mz + rz * mx;
@@ -49,7 +50,7 @@ export class Player {
       nx = Math.max(B.x0, Math.min(B.x1, nx)); nz = Math.max(B.z0, Math.min(B.z1, nz));
       if (!this.blocked(nx, this.pos.z)) this.pos.x = nx;
       if (!this.blocked(this.pos.x, nz)) this.pos.z = nz;
-      moved = step;
+      moved = Math.hypot(this.pos.x - ox, this.pos.z - oz);
       const target = Math.atan2(dx, dz);
       let d = target - this.mesh.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.mesh.rotation.y += d * Math.min(1, dt * 12);
