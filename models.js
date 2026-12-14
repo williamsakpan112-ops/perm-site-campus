@@ -38,6 +38,9 @@ export function makeHuman(o = {}) {
   });
   const head = box(0.52, 0.52, 0.52, skin); head.position.y = 2.02; g.add(head);
   const cap = box(0.55, 0.18, 0.55, hair); cap.position.y = 2.24; g.add(cap);
+  if (o.female) { const h = box(0.56, 0.55, 0.16, hair); h.position.set(0, 1.9, -0.31); g.add(h); }
+  if (o.skirt) { const k = box(0.8, 0.45, 0.48, pants); k.position.y = 0.72; g.add(k); }
+  if (o.tall) { const t = box(0.4, 0.3, 0.4, hair); t.position.y = 2.45; g.add(t); }
   if (o.bag) { const b = box(0.5, 0.6, 0.22, mat(o.bag)); b.position.set(0, 1.35, -0.3); g.add(b); }
   const buckets = new THREE.Group();
   [-0.58, 0.58].forEach((x) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.35, 8), mat('#2c6fb5')); b.position.set(x, 0.55, 0.1); buckets.add(b); });

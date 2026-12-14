@@ -57,7 +57,7 @@ const HANDLERS = {
   canteen(g) {
     const s = g.s;
     g.ui.menu({
-      title: 'Mama Put Food Court', text: 'Hunger ' + Math.round(s.hunger) + '%. Prices change daily.',
+      title: 'Mama Fresh Kitchen', text: 'Hunger ' + Math.round(s.hunger) + '%. Prices change daily.',
       options: [
         ...MENU.map((m) => ({
           label: m.label, note: naira(g.price(m.price)), run: () => {

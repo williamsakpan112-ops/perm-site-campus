@@ -11,11 +11,11 @@ export const levelOf = (s) => 100 + 100 * Math.min(3, Math.floor(s.sem.index / 2
 export const semLabel = (s) => (levelOf(s)) + 'L \u00b7 ' + (s.sem.index % 2 === 0 ? 'First' : 'Second') + ' semester';
 export const rngFor = (s, salt) => mulberry32((s.seed ^ (salt * 2654435761)) >>> 0);
 
-export function newState({ name, dept, difficulty }) {
+export function newState({ name, dept, difficulty, gender }) {
   const D = DIFFICULTIES[difficulty];
   const seed = Math.floor(Math.random() * 1e9);
   return {
-    v: 1, seed, name: name || 'Student', dept, difficulty,
+    v: 1, seed, look: { gender: gender || 'male', skin: '#7b4a2e', shirt: '#F59E0B', pants: '#1f2f4a', bag: '#102A43', hair: 'low', skirt: gender === 'female' }, name: name || 'Student', dept, difficulty,
     t: 6 * 60 + 30,
     cash: D.cash, bank: D.bank, loan: 0, loanDue: 0,
     energy: 90, hunger: 70, hygiene: 80, stress: 20, phone: 90, sick: false,

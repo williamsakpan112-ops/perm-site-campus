@@ -141,7 +141,7 @@ export const ROAD_HALF = 4;
 export const BUILDINGS = [
   { id: 'hostelA', name: 'Hostel Block A', kind: 'hostel', x: -70, z: 92, w: 36, d: 16, h: 12, color: '#c98b5b', door: [-70, 82], interior: true },
   { id: 'hostelB', name: 'Hostel Block B', kind: 'hostel', x: -30, z: 92, w: 28, d: 16, h: 12, color: '#b9805a', door: [-30, 82], interior: true },
-  { id: 'canteen', name: 'Mama Put Food Court', kind: 'canteen', x: 28, z: 92, w: 26, d: 14, h: 6, color: '#d9a441', door: [28, 83], interior: true },
+  { id: 'canteen', name: 'Mama Fresh Kitchen', kind: 'canteen', x: 28, z: 92, w: 26, d: 14, h: 6, color: '#d9a441', door: [28, 83], interior: true },
   { id: 'vip', name: 'Executive Lodge (VIP Hostel)', kind: 'vip', x: 70, z: 92, w: 34, d: 18, h: 14, color: '#e9e4d8', door: [70, 81], interior: true },
   { id: 'shop', name: 'Provision Store', kind: 'shop', x: -122, z: 30, w: 14, d: 16, h: 5, color: '#6aa38d', door: [-113, 30], interior: true },
   { id: 'library', name: 'Library', kind: 'library', x: -62, z: 32, w: 34, d: 22, h: 10, color: '#7d93b2', door: [-62, 19], interior: true },

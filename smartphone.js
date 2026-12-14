@@ -20,7 +20,7 @@ export function drawCampusMap(cv, g, pos, labels) {
         BUILDINGS.forEach((bd) => {
           c.fillStyle = bd.id === g.s.hostel.id ? '#F59E0B' : '#102A43';
           c.fillRect(X(bd.x - bd.w / 2), Z(bd.z - bd.d / 2), bd.w * W / 290, bd.d * H / 220);
-          c.fillStyle = '#102A43'; if (labels) c.fillText(bd.name.split(' (')[0].replace('Students Union Building', 'Union').replace('Lecture Theatres', 'Lecture Th.').replace('Engineering Workshop', 'Workshop').replace('Campus Bank and ATM', 'Bank').replace('Chapel and Fellowship Hall', 'Chapel').replace('Mama Put Food Court', 'Canteen').replace('Executive Lodge', 'VIP Lodge'), X(bd.x), Z(bd.z - bd.d / 2) - 3);
+          c.fillStyle = '#102A43'; if (labels) c.fillText(bd.name.split(' (')[0].replace('Students Union Building', 'Union').replace('Lecture Theatres', 'Lecture Th.').replace('Engineering Workshop', 'Workshop').replace('Campus Bank and ATM', 'Bank').replace('Chapel and Fellowship Hall', 'Chapel').replace('Mama Fresh Kitchen', 'Canteen').replace('Executive Lodge', 'VIP Lodge'), X(bd.x), Z(bd.z - bd.d / 2) - 3);
         });
         OPEN_POIS.forEach((p) => { c.fillStyle = '#2a6fb8'; c.beginPath(); c.arc(X(p.x), Z(p.z), 4, 0, 7); c.fill(); });
         const pp = pos;

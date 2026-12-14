@@ -49,8 +49,16 @@ export class Traffic {
         const ax = p.x - m.position.x, az = p.z - m.position.z, f = ax * ux + az * uz;
         if (f > 0 && Math.abs(ax * uz - az * ux) < it.wide + 0.4 && f - it.half - 0.45 < gap) { gap = f - it.half - 0.45; who = p; }
       });
+      const inside = (o, x, z) => { const om = o.mesh, s = Math.sin(om.rotation.y), c = Math.cos(om.rotation.y), ax = x - om.position.x, az = z - om.position.z; return Math.abs(ax * s + az * c) < o.half + 0.3 && Math.abs(ax * c - az * s) < o.wide + it.wide; };
+      const sees = (a, b) => [0.5, 1.8, 3.2].some((k) => inside(b, a.mesh.position.x + Math.sin(a.mesh.rotation.y) * (a.half + k), a.mesh.position.z + Math.cos(a.mesh.rotation.y) * (a.half + k)));
+      const queued = this.items.some((o, j) => o !== it && o.mesh.visible && sees(it, o) && (!sees(o, it) || j < this.items.indexOf(it)));
+      if (who && who.npc && gap < 1.5) {              // whoever blocks the road steps out of the lane
+        const side = (who.x - m.position.x) * uz - (who.z - m.position.z) * ux >= 0 ? 1 : -1, n = who.npc;
+        n.x += uz * side * 3 * dt; n.z -= ux * side * 3 * dt; n.home0 = { x: n.x, z: n.z }; n.stroll = null; n.mesh.position.set(n.x, 0, n.z);
+      }
       it.cur = gap < 3.5 ? Math.max(gap > 0.05 ? 2 : 0, it.cur - 14 * dt) : Math.min(it.speed, it.cur + 6 * dt);
       let v = it.cur * dt;
+      if (queued) { v = 0; it.cur = 0; }
       if (who && v >= gap) {                          // contact: stop dead, never drive through
         if (it.cur > 3 && onHit) onHit(who, it.cur);
         v = Math.max(0, gap); it.cur = 0;

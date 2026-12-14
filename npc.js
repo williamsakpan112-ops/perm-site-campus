@@ -15,7 +15,7 @@ export class NPCSystem {
     this.scene = scene; this.game = game; this.list = [];
     const rng = mulberry32(game.s.seed);
     const names = shuffle(STUDENT_NAMES, rng);
-    const mkStudent = (cls, home, i) => ({ role: 'student', cls, home, name: names[i % names.length], speed: cls === 'poor' ? 5.4 : 6, car: cls === 'rich' });
+    const mkStudent = (cls, home, i) => ({ role: 'student', cls, home, name: names[i % names.length], speed: cls === 'poor' ? 5.4 : 6, car: false });
     const specs = [];
     for (let i = 0; i < 7; i++) specs.push(mkStudent('poor', i % 2 ? 'hostelA' : 'hostelB', i));
     for (let i = 0; i < 7; i++) specs.push(mkStudent('mid', i % 3 ? 'hostelB' : 'gate', 7 + i));
@@ -23,7 +23,7 @@ export class NPCSystem {
     shuffle(LECTURER_NAMES, rng).slice(0, 4).forEach((n) => specs.push({ role: 'lecturer', name: n, home: 'gate', speed: 5.6 }));
     for (let i = 0; i < 2; i++) specs.push({ role: 'security', name: 'Officer ' + ['Ekong', 'Umoh'][i], home: 'gate', speed: 5, off: i * 12 });
     specs.push({ role: 'cleaner', name: 'Mama Idara', home: 'gate', speed: 4.4 });
-    specs.push({ role: 'vendor', name: 'Mama Put', home: 'canteen', speed: 4.4 });
+    specs.push({ role: 'vendor', name: 'Mama Fresh', home: 'canteen', speed: 4.4 });
     specs.forEach((sp, i) => this.add(sp, i, rng));
     this.snap();
   }
@@ -41,7 +41,7 @@ export class NPCSystem {
     const npc = Object.assign({}, sp, {
       id: 'n' + i, mesh, carMesh: car, loc: sp.home, target: null, path: [], inside: true, away: false, driving: false,
       x: 0, z: 0, jx: (rng() - 0.5) * 3, jz: (rng() - 0.5) * 3, plan: [], planDay: -1,
-      blurb: sp.role === 'student' ? ({ poor: 'Walks everywhere to save money.', mid: 'An average student.', rich: 'Drives a car. Lives in the VIP lodge.' })[sp.cls] : sp.role === 'lecturer' ? 'A lecturer.' : sp.role === 'security' ? 'Campus security.' : sp.role === 'cleaner' ? 'Keeps the campus clean.' : 'Runs the food court.'
+      blurb: sp.role === 'student' ? ({ poor: 'Walks everywhere to save money.', mid: 'An average student.', rich: 'Lives in the VIP lodge.' })[sp.cls] : sp.role === 'lecturer' ? 'A lecturer.' : sp.role === 'security' ? 'Campus security.' : sp.role === 'cleaner' ? 'Keeps the campus clean.' : 'Runs the food court.'
     });
     const d = POI_BY_ID[sp.home]; npc.x = d.x; npc.z = d.z;
     mesh.visible = false;

@@ -148,7 +148,8 @@ export function buildStart(onStart, onContinue, hasSave) {
     box.appendChild(el('h2', '', 'Create your student'));
     const form = el('div', 'form');
     form.innerHTML = '<label>Your name<input id="fName" maxlength="16" value="" placeholder="e.g. Ekemini"></label>' +
-      '<label>Department<select id="fDept">' + Object.keys(DEPTS).map((k) => '<option value="' + k + '">' + esc(DEPTS[k].name) + '</option>').join('') + '</select></label>';
+      '<label>Department<select id="fDept">' + Object.keys(DEPTS).map((k) => '<option value="' + k + '">' + esc(DEPTS[k].name) + '</option>').join('') + '</select></label>' +
+      '<label>Gender<select id="fGender"><option value="male">Male</option><option value="female">Female</option></select></label>';
     box.appendChild(form);
     box.appendChild(el('p', 'mtext', 'Choose your starting circumstances:'));
     const diffs = el('div', 'diffs'); let chosen = 'normal';
@@ -160,7 +161,7 @@ export function buildStart(onStart, onContinue, hasSave) {
     });
     box.appendChild(diffs);
     const go = el('button', 'mclose primary', 'Start the semester'); go.type = 'button';
-    go.addEventListener('click', () => onStart({ name: ($('fName').value || '').trim() || 'Student', dept: $('fDept').value, difficulty: chosen }));
+    go.addEventListener('click', () => onStart({ name: ($('fName').value || '').trim() || 'Student', dept: $('fDept').value, gender: $('fGender').value, difficulty: chosen }));
     box.appendChild(go);
   });
   box.appendChild(el('p', 'help', '<b>Controls</b> \u2014 Move: W A S D or arrow keys \u00b7 Run: Shift \u00b7 Look: drag with the mouse \u00b7 Use / talk: E \u00b7 Phone: P \u00b7 Menu: Esc. On a phone: left thumb to move, drag the right side to look, tap the big button to use things.'));

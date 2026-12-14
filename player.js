@@ -13,6 +13,12 @@ export class Player {
     this.speed = 0;
     this.indoor = null;
   }
+  setLook(l) {
+    const old = this.mesh, m = makeHuman({ skin: l.skin, shirt: l.shirt, pants: l.pants, bag: l.bag, female: l.gender === 'female', skirt: l.skirt, tall: l.hair === 'tall' });
+    m.position.copy(old.position); m.rotation.copy(old.rotation);
+    old.parent.add(m); old.parent.remove(old);
+    this.mesh = m; this.pos = m.position;
+  }
   setPosition(x, z, yaw) {
     this.pos.set(x, 0, z);
     if (yaw !== undefined) this.cam.yaw = yaw;

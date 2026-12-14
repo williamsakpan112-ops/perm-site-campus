@@ -12,6 +12,7 @@ import { Input } from './input.js';
 import { animateHuman } from './models.js';
 import { createUI, buildStart } from './ui.js';
 import { setupPhone, drawCampusMap } from './smartphone.js';
+import { OPEN_POIS } from './data.js';
 import { POIS, POI_BY_ID } from './nav.js';
 import { openPoi, talkNpc, canEnter } from './actions.js';
 import { buildInterior, disposeInterior, IX } from './interior.js';
@@ -89,6 +90,7 @@ function start(state, extra) {
     const far = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
     stepOutside(POIS.filter((p) => p.interior).sort((a, b) => far(a) - far(b))[0]);
   }
+  player.setLook(state.look || (state.look = { gender: 'male', skin: '#7b4a2e', shirt: '#F59E0B', pants: '#1f2f4a', bag: '#102A43', hair: 'low' }));
   ui.startOpen = false; $('start').hidden = true; $('hud').hidden = false; $('controls').hidden = false;
   ui.refresh();
   if (!extra) welcome();
@@ -141,6 +143,8 @@ function leaveRoom() {
   stepOutside(poi); npcs.snap();
 }
 $('btnSit').addEventListener('click', () => setPose('sit'));
+$('btnRest').addEventListener('click', () => setPose('rest'));
+$('btnWard').addEventListener('click', wardrobe);
 $('btnSleep').addEventListener('click', () => setPose('sleep'));
 window.addEventListener('keydown', (e) => { if (e.key === 'c') setPose('sit'); if (e.key === 'z') setPose('sleep'); });
 let mapOpen = false, talkTo = null;
@@ -179,22 +183,54 @@ function stand() {
   if (!pose) return;
   player.mesh.rotation.x = 0; player.pos.set(pose.x, 0, pose.z); pose = null;
 }
+function nearSeat() {
+  const list = room ? room.seats : OPEN_POIS.filter((p) => p.kind === 'bus').map((p) => ({ x: p.x, z: p.z, y: 0.75, yaw: 0 }));
+  return list.find((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 2.6);
+}
+const nearWardrobe = () => hasBed() && Math.hypot(player.pos.x - (IX - 3), player.pos.z + 6.2) < 2.8;
+function wardrobe() {
+  if (!nearWardrobe() || ui.blocking()) return;
+  stand();
+  const L = game.s.look;
+  const next = (key, list) => () => { L[key] = list[(list.indexOf(L[key]) + 1) % list.length]; player.setLook(L); wardrobe(); };
+  ui.menu({ title: 'Wardrobe', text: 'Tap an item to change it.', options: [
+    { label: 'Change shirt', run: next('shirt', ['#F59E0B', '#f2f2f2', '#2563eb', '#16a34a', '#dc2626', '#7c3aed', '#111827']) },
+    { label: 'Change trousers or skirt colour', run: next('pants', ['#1f2f4a', '#3b3b3b', '#5a4630', '#111827', '#7c2d12']) },
+    { label: L.skirt ? 'Wear trousers' : 'Wear a skirt', run: () => { L.skirt = !L.skirt; player.setLook(L); wardrobe(); } },
+    { label: 'Change hairstyle', run: next('hair', ['low', 'tall']) },
+    { label: 'Change skin tone', run: next('skin', ['#7b4a2e', '#5a3825', '#3d2416', '#8d5a3b', '#a4693f']) },
+    { label: 'Gender: ' + L.gender, run: next('gender', ['male', 'female']) },
+    { label: 'Change school bag', run: next('bag', ['#102A43', '#7c2d12', '#166534', '#be185d', '#111111']) },
+    { label: L.bag ? 'Remove school bag' : 'Carry school bag', run: () => { L.bag = L.bag ? null : '#102A43'; player.setLook(L); wardrobe(); } }
+  ] });
+}
+function contextButtons() {
+  const show = (id, on, text) => { const b = $(id); b.hidden = !on; if (text) b.textContent = text; };
+  const k = pose && pose.kind;
+  show('btnSit', k === 'sit' || (!pose && (!!nearSeat() || !!nearBed())), k ? 'Stand up' : 'Sit');
+  show('btnRest', k === 'rest' || (!pose && nearBed()), k ? 'Stand up' : 'Rest');
+  show('btnSleep', k === 'sleep' || (!pose && nearBed()), k ? 'Wake up' : 'Sleep');
+  show('btnWard', !pose && nearWardrobe());
+  $('fade').style.opacity = k === 'sleep' ? '0.55' : '';
+}
 function setPose(kind) {
   if (!game || seq || ui.blocking()) return;
   if (pose) { const same = pose.kind === kind; stand(); if (same) return; }
-  if (kind === 'sleep' && !nearBed()) { ui.toast('Go close to a bed in your hostel room to sleep.'); return; }
-  pose = { kind, x: player.pos.x, z: player.pos.z, bed: nearBed() ? bedSide() : 0 };
+  const seat = nearSeat(), bed = nearBed() ? bedSide() : 0;
+  if (kind === 'sit' ? !(seat || bed) : !bed) return;
+  pose = { kind, x: player.pos.x, z: player.pos.z, bed, seat };
+  if (kind === 'sleep') ui.toast('Zzz... tap Wake up when you are ready.');
 }
 function applyPose(dt) {
   const u = player.mesh.userData, p = player.pos;
-  if (pose.kind === 'sleep') {
+  if (pose.kind !== 'sit') {
     p.set(IX + pose.bed * 7.5, 1.0, -4); player.mesh.rotation.set(-Math.PI / 2, 0, 0);
-    game.step(dt * 20, 'sleep');
+    game.step(dt * (pose.kind === 'sleep' ? 20 : 1), 'sleep');
     return;
   }
   u.legL.rotation.x = u.legR.rotation.x = -Math.PI / 2; u.armL.rotation.x = u.armR.rotation.x = -0.35;
   if (pose.bed) { p.set(IX + pose.bed * 6.3, 0.1, -4); player.mesh.rotation.y = -pose.bed * Math.PI / 2; }
-  else p.y = -0.6;
+  else { p.set(pose.seat.x, pose.seat.y - 0.7, pose.seat.z); player.mesh.rotation.y = pose.seat.yaw; }
   game.mod('stress', -dt * 0.5);
 }
 function stepSeq(dt) {
@@ -274,7 +310,7 @@ function frame(dt) {
   }
   env.update(dt, game, camera);
   player.updateCamera(camera, dt);
-  const bb = $('btnSleep'); if (bb) bb.style.visibility = hasBed() ? 'visible' : 'hidden';
+  contextButtons(); if (room) room.tick(dt);
   updateTalk();
   hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); drawCampusMap($('miniMap'), game, room ? room.poi : player.pos, false); }
   renderer.render(scene, camera);

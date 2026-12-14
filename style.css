@@ -137,7 +137,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #btnHide{left:10px;top:calc(190px + env(safe-area-inset-top));background:#fff;padding:6px 12px}
 #btnTalk{left:50%;transform:translateX(-50%);bottom:calc(172px + env(safe-area-inset-bottom));background:#86efac;padding:12px 22px;font-size:16px;white-space:nowrap}
 @media (pointer:coarse) and (max-width:600px){#btnTalk{bottom:calc(312px + env(safe-area-inset-bottom))}}
-body.compact .tl,body.compact #hudClock,body.compact #hudStatus,body.compact #btnMenu,body.compact #btnPhone,body.compact #btnSit,body.compact #btnSleep,body.compact #btnRun{display:none}
-body.compact #hud .tr{margin-left:auto;background:none;border:0;box-shadow:none;padding:0}
+body.compact .tl{display:none}
+body.compact #hud .tr{margin-left:auto}
 body.compact #btnHide{top:calc(10px + env(safe-area-inset-top))}
-body.compact #rightbtns{display:flex}
+
