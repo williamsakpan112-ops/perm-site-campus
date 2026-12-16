@@ -1,5 +1,5 @@
 // Road graph and points of interest. Pure logic: no Three.js, no DOM.
-import { ROADS, ROAD_HALF, BUILDINGS, OPEN_POIS } from './data.js?v=10';
+import { ROADS, ROAD_HALF, BUILDINGS, OPEN_POIS } from './data.js?v=11';
 
 export const POIS = [];
 BUILDINGS.forEach((b) => POIS.push({ id: b.id, name: b.name, kind: b.kind, x: b.door[0], z: b.door[1], r: 4.5, interior: true, bld: b }));

@@ -1,6 +1,6 @@
 // Walkable 3D rooms. Each building opens into a blocky room far away from the campus; the old menu opens at its counter/bed.
 import * as THREE from 'three';
-import { mat, makeHuman, animateHuman, SKINS } from './models.js?v=10';
+import { mat, makeHuman, animateHuman, SKINS } from './models.js?v=11';
 export const IX = 1000, HX = 11, HZ = 7;
 const PAL = { hostel: ['#c9b48a', '#e8dcc0'], vip: ['#8a7a9a', '#e6e0ee'], lt: ['#9aa7b5', '#dfe6ee'], library: ['#8a6a4a', '#d8c8a8'], clinic: ['#cfe3e8', '#f2f8fa'], bank: ['#a0b08a', '#e4ecd8'], canteen: ['#d7a76a', '#f4e2c0'] };
 const box = (w, h, d, c, x, y, z, grp) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); grp.add(m); return m; };

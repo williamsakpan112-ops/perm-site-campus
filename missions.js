@@ -1,6 +1,6 @@
 // Dynamic missions. Each mission is plain data; progress is checked by notify() and hourly().
-import { naira, pick } from './util.js?v=10';
-import { dayOf, semDayOf } from './state.js?v=10';
+import { naira, pick } from './util.js?v=11';
+import { dayOf, semDayOf } from './state.js?v=11';
 
 let seq = 1;
 const active = (s) => s.missions.filter((m) => !m.done && !m.failed);

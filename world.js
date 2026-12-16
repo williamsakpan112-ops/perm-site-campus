@@ -1,9 +1,9 @@
 // Builds the 3D campus: ground, roads, buildings, trees, lamps, props, pitch, puddles.
 import * as THREE from 'three';
-import { BUILDINGS, ROADS, ROAD_HALF, BOUNDS, OPEN_POIS } from './data.js?v=10';
-import { POIS, roadDistance } from './nav.js?v=10';
-import { mat, makeCar, makeKeke } from './models.js?v=10';
-import { mulberry32 } from './util.js?v=10';
+import { BUILDINGS, ROADS, ROAD_HALF, BOUNDS, OPEN_POIS } from './data.js?v=11';
+import { POIS, roadDistance } from './nav.js?v=11';
+import { mat, makeCar, makeKeke } from './models.js?v=11';
+import { mulberry32 } from './util.js?v=11';
 
 const hasDOM = (() => { try { if (typeof document === 'undefined') return false; const c = document.createElement('canvas'); return !!(c.getContext && c.getContext('2d')); } catch (e) { return false; } })();
 const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -36,13 +36,17 @@ export function createWorld(scene) {
   const addCol = (x, z, w, d, pad = 0.4) => colliders.push({ minX: x - w / 2 - pad, maxX: x + w / 2 + pad, minZ: z - d / 2 - pad, maxZ: z + d / 2 + pad });
 
   // ground
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), mat('#5f8a48')); ground.rotation.x = -Math.PI / 2; scene.add(ground);
-  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(BOUNDS.x1 * 2, (BOUNDS.z1 - BOUNDS.z0)), mat('#6b9a4f')); lawn.rotation.x = -Math.PI / 2; lawn.position.y = 0.01; scene.add(lawn);
+  const grain = (base, rep, amp) => { if (!hasDOM) return mat(base); const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 1800; i++) { x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '255,255,255' : '0,0,0') + ',' + Math.random() * amp + ')'; x.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); };
+  const roadMat = grain('#3a3e45', 40, 0.12);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), grain('#5f8a48', 120, 0.1)); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(BOUNDS.x1 * 2, (BOUNDS.z1 - BOUNDS.z0)), grain('#6b9a4f', 90, 0.1)); lawn.rotation.x = -Math.PI / 2; lawn.position.y = 0.01; scene.add(lawn);
 
   // roads
   ROADS.forEach((r) => {
     const len = r.to - r.from, w = ROAD_HALF * 2;
-    const m = r.a === 'h' ? box(len, 0.06, w, mat('#3a3e45')) : box(w, 0.06, len, mat('#3a3e45'));
+    const m = r.a === 'h' ? box(len, 0.06, w, roadMat) : box(w, 0.06, len, roadMat);
     m.position.set(r.a === 'h' ? (r.from + r.to) / 2 : r.c, 0.04, r.a === 'h' ? r.c : (r.from + r.to) / 2);
     scene.add(m);
   });
@@ -164,7 +168,7 @@ export function createWorld(scene) {
       if (!blocked(x, z)) pts.push([x, z, 0.8 + rng() * 0.8, rng()]);
     }
     const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.35, 2.4, 6), mat('#6b4a2f'), pts.length);
-    const crown = new THREE.InstancedMesh(new THREE.BoxGeometry(3.4, 3.4, 3.4), new THREE.MeshLambertMaterial({ color: '#ffffff' }), pts.length);
+    const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.1, 1), new THREE.MeshLambertMaterial({ color: '#ffffff' }), pts.length);
     const d = new THREE.Object3D(), col = new THREE.Color();
     pts.forEach((p, i) => {
       d.position.set(p[0], 1.2 * p[2], p[1]); d.scale.setScalar(p[2]); d.updateMatrix(); trunk.setMatrixAt(i, d.matrix);

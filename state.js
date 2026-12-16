@@ -1,7 +1,7 @@
-import { defaultLook } from './wardrobe.js?v=10';
+import { defaultLook } from './wardrobe.js?v=11';
 // Game state: creation, clock helpers, save versioning. No DOM, no Three.js.
-import { DIFFICULTIES, SEM_DAYS } from './data.js?v=10';
-import { mulberry32 } from './util.js?v=10';
+import { DIFFICULTIES, SEM_DAYS } from './data.js?v=11';
+import { mulberry32 } from './util.js?v=11';
 
 export const dayOf = (s) => Math.floor(s.t / 1440) + 1;
 export const todOf = (s) => ((s.t % 1440) + 1440) % 1440;

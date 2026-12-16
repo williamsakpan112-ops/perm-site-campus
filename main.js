@@ -1,25 +1,28 @@
-import { Extras } from './extras.js?v=10';
-import { openWardrobe, defaultLook } from './wardrobe.js?v=10';
+import { Vehicles } from './vehicle.js?v=11';
+import { STATUS, progress } from './devstatus.js?v=11';
+import { TRACKS, setTrack, currentTrack } from './audio.js?v=11';
+import { Extras } from './extras.js?v=11';
+import { openWardrobe, defaultLook } from './wardrobe.js?v=11';
 // Boots the game: scene, world, people, UI, main loop, save/load.
 import * as THREE from 'three';
-import { TIME_SCALE, DEPTS } from './data.js?v=10';
-import { newState, dayOf, todOf } from './state.js?v=10';
-import { Game } from './game.js?v=10';
-import { createWorld } from './world.js?v=10';
-import { Player } from './player.js?v=10';
-import { NPCSystem } from './npc.js?v=10';
-import { Traffic } from './vehicles.js?v=10';
-import { Environment } from './weather.js?v=10';
-import { Input } from './input.js?v=10';
-import { animateHuman } from './models.js?v=10';
-import { createUI, buildStart } from './ui.js?v=10';
-import { setupPhone, drawCampusMap } from './smartphone.js?v=10';
-import { OPEN_POIS } from './data.js?v=10';
-import { POIS, POI_BY_ID } from './nav.js?v=10';
-import { openPoi, talkNpc, canEnter } from './actions.js?v=10';
-import { buildInterior, disposeInterior, IX } from './interior.js?v=10';
-import { startMusic, toggleMusic } from './audio.js?v=10';
-import { hasSave, saveGame, loadGame, clearSave } from './save-system.js?v=10';
+import { TIME_SCALE, DEPTS } from './data.js?v=11';
+import { newState, dayOf, todOf } from './state.js?v=11';
+import { Game } from './game.js?v=11';
+import { createWorld } from './world.js?v=11';
+import { Player } from './player.js?v=11';
+import { NPCSystem } from './npc.js?v=11';
+import { Traffic } from './vehicles.js?v=11';
+import { Environment } from './weather.js?v=11';
+import { Input } from './input.js?v=11';
+import { animateHuman } from './models.js?v=11';
+import { createUI, buildStart } from './ui.js?v=11';
+import { setupPhone, drawCampusMap } from './smartphone.js?v=11';
+import { OPEN_POIS } from './data.js?v=11';
+import { POIS, POI_BY_ID } from './nav.js?v=11';
+import { openPoi, talkNpc, canEnter } from './actions.js?v=11';
+import { buildInterior, disposeInterior, IX } from './interior.js?v=11';
+import { startMusic, toggleMusic } from './audio.js?v=11';
+import { hasSave, saveGame, loadGame, clearSave } from './save-system.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -28,20 +31,22 @@ const SITE = params.get('site') || '';
 const ui = createUI();
 let renderer, scene, camera, world, env, traffic, input, player, npcs, game = null;
 
+let extras = null, vehicles = null, quality = 'low';
 function fail(msg) { const s = $('start'); s.hidden = false; $('startBox').innerHTML = '<h2>Cannot start the game</h2><p class="mtext">' + msg + '</p>'; }
 
 function init() {
   try {
-    renderer = (window.__makeRenderer || ((c) => new THREE.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' })))($('scene'));
+    renderer = (window.__makeRenderer || ((c) => new THREE.WebGLRenderer({ canvas: c, antialias: !matchMedia('(pointer: coarse)').matches, powerPreference: 'high-performance' })))($('scene'));
   } catch (e) { fail('Your browser or device does not support 3D graphics (WebGL). Try Chrome or Firefox.'); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1 : 1.5));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(60, 1, 0.5, 420);
+  camera = new THREE.PerspectiveCamera(60, 1, 0.5, matchMedia('(pointer: coarse)').matches ? 260 : 380);
   world = createWorld(scene);
   env = new Environment(scene, world);
   traffic = new Traffic(scene);
-  player = new Player(scene, world); player.traffic = traffic; extras = new Extras(scene, player);
+  player = new Player(scene, world); player.traffic = traffic; extras = new Extras(scene, player); vehicles = new Vehicles(scene, player, world, traffic);
+  setQuality(localStorage.getItem('permsite-gfx') || (matchMedia('(pointer: coarse)').matches ? 'low' : 'high'));
   input = new Input($('scene'));
   setupPhone(ui, () => (player ? { x: player.pos.x, z: player.pos.z } : null), SITE);
   resize(); window.addEventListener('resize', resize);
@@ -82,8 +87,8 @@ function start(state, extra) {
     newDay: () => {}
   };
   game = new Game(state, ui, hooks);
-  ui.game = game; game.extras = extras;
-  npcs = new NPCSystem(scene, game);
+  ui.game = game; game.extras = extras; game.vehicles = vehicles; vehicles.attach(game); npcs0();
+  npcs = new NPCSystem(scene, game); if (quality === 'high') setTimeout(() => setQuality('high'), 0);
   const home = POI_BY_ID[state.hostel.id] || POI_BY_ID.hostelA;
   if (extra && extra.x !== undefined) player.setPosition(extra.x, extra.z, extra.yaw || 0); else { player.setPosition(home.x, home.z + 4, 0); }
   camera.position.set(player.pos.x, 8, player.pos.z + 12);
@@ -169,6 +174,15 @@ function updateTalk() {
   if (talkTo && (game.s.casualties || {})[talkTo.id]) talkTo = null;
   const b = $('btnTalk'); b.hidden = !talkTo; if (talkTo) b.textContent = 'Talk to ' + talkTo.name;
 }
+$('btnCar').addEventListener('click', () => {
+  if (!game || seq || ui.blocking()) return;
+  if (vehicles.driving) vehicles.exit(); else { const c = vehicles.nearCar(); if (c) vehicles.enter(c); else if (vehicles.nearLot()) vehicles.market(game); }
+});
+$('pMusic').addEventListener('click', () => { ui.closePause(); ui.menu({ title: 'Music', text: 'Choose what plays while you explore.', options: Object.entries(TRACKS).map(([id, t]) => ({ label: (currentTrack() === id ? '▶ ' : '') + t.name, run: () => setTrack(id) })).concat([{ label: currentTrack() === 'off' ? '▶ Music off' : 'Music off', run: () => setTrack('off') }]) }); });
+$('pGfx').addEventListener('click', () => { setQuality(quality === 'high' ? 'low' : 'high'); $('pGfx').firstChild.textContent = 'Graphics: ' + (quality === 'high' ? 'High (shadows)' : 'Low (faster)'); });
+$('pGfx').firstChild.textContent = 'Graphics: ' + (quality === 'high' ? 'High (shadows)' : 'Low (faster)');
+$('pDash').addEventListener('click', () => { ui.closePause(); const L = (a) => a.map((x) => '• ' + x).join('\n');
+  ui.menu({ title: 'Development dashboard - v' + STATUS.version, text: 'Progress: ' + progress() + '% of planned features done.\nTested: ' + STATUS.tested + '\n\nCOMPLETED\n' + L(STATUS.completed) + '\n\nIN DEVELOPMENT\n' + L(STATUS.inProgress) + '\n\nUPCOMING\n' + L(STATUS.upcoming) + '\n\nKNOWN BUGS\n' + L(STATUS.bugs), options: [] }); });
 $('btnShoot').addEventListener('click', () => extras.shoot());
 $('btnStory').addEventListener('click', () => { if (game && !ui.blocking()) extras.storyMenu(); });
 const hideClock = (h) => { document.body.classList.toggle('noclock', h); $('btnHideClock').textContent = h ? 'Show time' : 'Hide time'; try { localStorage.setItem('permsite-noclock', h ? '1' : ''); } catch (e) { /* not saved */ } };
@@ -259,7 +273,17 @@ function stepSeq(dt) {
     const t = (q.t - 3.5) / 0.8; p.x = u(BED.x, IX - 5.2, t); p.z = u(BED.z, -2.6, t); p.y = u(1.0, 0, t); player.mesh.rotation.x = u(-Math.PI / 2, 0, t);
   } else { player.mesh.rotation.x = 0; p.y = 0; p.x = IX - 5.2; p.z = -2.6; if (!q.ran) q.fn(); seq = null; }
 }
-let hudT = 0, interact = null, extras = null;
+let hudT = 0, interact = null;
+// Graphics: High = soft sun shadows that follow the player (desktop). Low = no shadows (phones, weak laptops).
+function setQuality(q) {
+  quality = q; try { localStorage.setItem('permsite-gfx', q); } catch (e) { /* not saved */ }
+  const on = q === 'high'; renderer.shadowMap.enabled = on; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const sun = env.sun; sun.castShadow = on; if (!sun.target.parent) scene.add(sun.target); if (vehicles) vehicles.shadows = on;
+  if (on) { sun.shadow.mapSize.set(1024, 1024); const c = sun.shadow.camera; c.left = c.bottom = -45; c.right = c.top = 45; c.near = 10; c.far = 320; sun.shadow.bias = -0.0005; }
+  scene.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox && !o.geometry.boundingBox && o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, big = b && (b.max.x - b.min.x > 40 || b.max.z - b.min.z > 40); o.castShadow = on && !big; o.receiveShadow = on; o.material.needsUpdate = true; } });
+}
+const npcs0 = () => {};
+function followSun() { if (quality !== 'high') return; const s = env.sun, p = player.pos; s.target.position.set(p.x, 0, p.z); s.target.updateMatrixWorld(); const d = s.position; if (!s.userData.off) s.userData.off = d.clone().sub(s.target.position); }
 function frame(dt) {
   if (!game) { if (input) { input.take('menu'); input.take('phone'); input.take('act'); } renderer.render(scene, camera); return; }
   const s = game.s;
@@ -274,8 +298,13 @@ function frame(dt) {
   if (!ui.blocking()) {
     if (pose && (Math.hypot(input.mx, input.mz) > 0.2 || input.pressed.act)) stand();
     if (pose) { input.mx = 0; input.mz = 0; }
-    player.update(dt, input, game);
-    if (pose) applyPose(dt);
+    if (vehicles.driving) {
+      input.lookDX = 0; input.lookDY = 0; vehicles.update(dt, input, npcs);
+      if (input.take('act')) vehicles.exit();
+    } else {
+      player.update(dt, input, game);
+      if (pose) applyPose(dt);
+    }
     game.step(dt * TIME_SCALE, 'awake');
     extras.update(dt, !!room);
     npcs.update(dt, player.pos, traffic);
@@ -300,18 +329,22 @@ function frame(dt) {
   } else { input.take('act'); }
   if (!ui.blocking()) {                             // traffic waits while a menu is open
     const people = npcs.list.filter((n) => n.mesh.visible && !n.driving && !(s.casualties || {})[n.id]).map((n) => ({ x: n.x, z: n.z, npc: n }));
-    if (!room) people.push({ x: player.pos.x, z: player.pos.z });
-    traffic.update(dt, game.tod / 60, people, (p, speed) => { if (p.npc) npcs.hit(p.npc, speed); else if (!seq) playerHit(speed); });
+    if (!room && !vehicles.driving) people.push({ x: player.pos.x, z: player.pos.z });
+    vehicles.asPeople().forEach((q) => people.push(q));
+    traffic.update(dt, game.tod / 60, people, (p, speed) => { if (p.npc) npcs.hit(p.npc, speed); else if (!p.car && !seq) playerHit(speed); });
     const bodies = npcs.list.filter((n) => n.mesh.visible && !n.driving).map((n) => ({ x: n.x, z: n.z, pad: (s.casualties || {})[n.id] ? 1.7 : 0, apply: (x, z) => { n.x = x; n.z = z; n.mesh.position.x = x; n.mesh.position.z = z; } }));
-    if (!room) bodies.push({ x: player.pos.x, z: player.pos.z, apply: (x, z) => { player.pos.x = x; player.pos.z = z; } });
-    traffic.separate(bodies, npcs.list.filter((n) => n.driving && n.carMesh.visible).map((n) => ({ mesh: n.carMesh, half: 2.25, wide: 1.15 })));
+    if (!room && !vehicles.driving) bodies.push({ x: player.pos.x, z: player.pos.z, apply: (x, z) => { player.pos.x = x; player.pos.z = z; } });
+    traffic.separate(bodies, vehicles.bodies());
+    followSun();
   }
   env.update(dt, game, camera);
   player.updateCamera(camera, dt);
   contextButtons(); if (room) room.tick(dt);
   updateTalk();
+  { const b = $('btnCar'), near = !room && !pose && !vehicles.driving && vehicles.nearCar(), lot = !room && !pose && !vehicles.driving && vehicles.nearLot();
+    b.hidden = !(vehicles.driving || near || lot); b.textContent = vehicles.driving ? 'Exit car' : near ? 'Drive' : 'Car market'; }
   { const sb = $('btnShoot'); if (sb) sb.hidden = !extras.match; }
-  hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); $('storyLine').innerHTML = extras.hud(); drawCampusMap($('miniMap'), game, room ? room.poi : player.pos, false); }
+  hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); $('storyLine').innerHTML = vehicles.driving ? vehicles.hud() : extras.hud(); drawCampusMap($('miniMap'), game, room ? room.poi : player.pos, false); }
   renderer.render(scene, camera);
 }
 

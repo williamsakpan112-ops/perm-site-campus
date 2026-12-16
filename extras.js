@@ -1,8 +1,8 @@
 // Coins, golden books, skins, story chapters and the playable football match.
 import * as THREE from 'three';
-import { POIS } from './nav.js?v=10';
-import { makeHuman, animateHuman } from './models.js?v=10';
-import { dayOf } from './state.js?v=10';
+import { POIS } from './nav.js?v=11';
+import { makeHuman, animateHuman } from './models.js?v=11';
+import { dayOf } from './state.js?v=11';
 
 export const SKINPACKS = {
   hero: { name: 'Superhero', cost: 60, shirt: '#2563eb', pants: '#dc2626', acc: 'cape' },

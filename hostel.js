@@ -1,8 +1,8 @@
 // Hostel life: room actions, water, cooking, sleeping, rent and the manager.
-import { naira, fmtClock } from './util.js?v=10';
-import { DEPTS, FEES } from './data.js?v=10';
-import { semDayOf } from './state.js?v=10';
-import * as M from './missions.js?v=10';
+import { naira, fmtClock } from './util.js?v=11';
+import { DEPTS, FEES } from './data.js?v=11';
+import { semDayOf } from './state.js?v=11';
+import * as M from './missions.js?v=11';
 
 export function useWater(g, n) {
   const s = g.s;

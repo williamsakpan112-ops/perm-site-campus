@@ -1,7 +1,7 @@
 // All DOM: HUD, menus, toasts, practical mini-game, start screen, pause menu, ending.
-import { esc, naira, fmtClock, DAYS } from './util.js?v=10';
-import { DEPTS, DIFFICULTIES } from './data.js?v=10';
-import { dayOf, todOf, weekdayOf, semDayOf, semLabel, cgpaOf } from './state.js?v=10';
+import { esc, naira, fmtClock, DAYS } from './util.js?v=11';
+import { DEPTS, DIFFICULTIES } from './data.js?v=11';
+import { dayOf, todOf, weekdayOf, semDayOf, semLabel, cgpaOf } from './state.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -137,7 +137,7 @@ export function buildStart(onStart, onContinue, hasSave) {
   box.innerHTML = '';
   box.appendChild(el('div', 'logo', 'PERM SITE <span>CAMPUS</span>'));
   box.appendChild(el('p', 'tag', 'Your Campus. Your Struggle. Your Story.'));
-  box.appendChild(el('p', 'tag', 'Version 10: coins, football and story mode'));
+  box.appendChild(el('p', 'tag', 'Version 11: driving, smoother graphics, music'));
   box.appendChild(el('p', 'mtext', 'A Nigerian university life simulation inspired by the University of Uyo, Permanent Site. Fetch water, chase lectures, beat the power cuts and decide how your story goes.'));
   const home = el('div', 'mopts');
   const nb = el('button', 'mopt big', '<span class="ml">New student</span>'); nb.type = 'button';

@@ -1,6 +1,6 @@
 // Ambient traffic: shuttle bus, kekes and cars driving along the roads. Visual only.
 import * as THREE from 'three';
-import { makeBus, makeKeke, makeCar } from './models.js?v=10';
+import { makeBus, makeKeke, makeCar } from './models.js?v=11';
 
 export class Traffic {
   constructor(scene) {

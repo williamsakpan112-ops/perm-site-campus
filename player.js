@@ -1,7 +1,7 @@
 // The player's character, movement, collisions and the third-person camera.
 import * as THREE from 'three';
-import { makeHuman, animateHuman, SKINS } from './models.js?v=10';
-import { BOUNDS } from './data.js?v=10';
+import { makeHuman, animateHuman, SKINS } from './models.js?v=11';
+import { BOUNDS } from './data.js?v=11';
 
 export class Player {
   constructor(scene, world, look = {}) {

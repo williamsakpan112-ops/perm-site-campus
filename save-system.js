@@ -1,5 +1,5 @@
 // Save and load with localStorage. Every call is wrapped: some browsers block storage inside iframes.
-import { SAVE_KEY } from './data.js?v=10';
+import { SAVE_KEY } from './data.js?v=11';
 
 export function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
 export function saveGame(state, extra) {

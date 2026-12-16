@@ -1,11 +1,11 @@
 // What happens when the player uses a place or talks to someone.
-import { DEPTS, MENU, SHOP, FARES, FEES, DIALOGUE, SLOT_STARTS, PERSONAS } from './data.js?v=10';
-import { naira, fmtClock, pick, rint, DAYS } from './util.js?v=10';
-import { POIS, POI_BY_ID, buildNav } from './nav.js?v=10';
-import { semDayOf, dayOf, cgpaOf, rngFor } from './state.js?v=10';
-import * as A from './academic.js?v=10';
-import * as M from './missions.js?v=10';
-import { hostelDoor, courseMenu } from './hostel.js?v=10';
+import { DEPTS, MENU, SHOP, FARES, FEES, DIALOGUE, SLOT_STARTS, PERSONAS } from './data.js?v=11';
+import { naira, fmtClock, pick, rint, DAYS } from './util.js?v=11';
+import { POIS, POI_BY_ID, buildNav } from './nav.js?v=11';
+import { semDayOf, dayOf, cgpaOf, rngFor } from './state.js?v=11';
+import * as A from './academic.js?v=11';
+import * as M from './missions.js?v=11';
+import { hostelDoor, courseMenu } from './hostel.js?v=11';
 
 const NAV = buildNav();
 const OPEN = {
