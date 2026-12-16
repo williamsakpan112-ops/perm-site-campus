@@ -1,10 +1,10 @@
 // The in-game smartphone: home, messages, timetable, portal, tasks, bank, map, CampusVault.
-import { esc, naira, fmtClock, DAYS } from './util.js';
-import { DEPTS, SLOT_STARTS, BUILDINGS, ROADS, ROAD_HALF, BOUNDS, OPEN_POIS, FEES } from './data.js';
-import { dayOf, todOf, weekdayOf, semDayOf, semLabel, cgpaOf, levelOf } from './state.js';
-import * as A from './academic.js';
-import * as M from './missions.js';
-import { POI_BY_ID } from './nav.js';
+import { esc, naira, fmtClock, DAYS } from './util.js?v=10';
+import { DEPTS, SLOT_STARTS, BUILDINGS, ROADS, ROAD_HALF, BOUNDS, OPEN_POIS, FEES } from './data.js?v=10';
+import { dayOf, todOf, weekdayOf, semDayOf, semLabel, cgpaOf, levelOf } from './state.js?v=10';
+import * as A from './academic.js?v=10';
+import * as M from './missions.js?v=10';
+import { POI_BY_ID } from './nav.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const TABS = [['home', 'Home'], ['msg', 'Messages'], ['time', 'Timetable'], ['portal', 'Portal'], ['tasks', 'Tasks'], ['bank', 'Bank'], ['cv', 'CampusVault']];

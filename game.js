@@ -1,11 +1,11 @@
 // Core simulation: clock, needs, days, semesters, lectures, exams, money.
 // Talks to the screen only through the `ui` object and the `hooks` object.
-import { DIFFICULTIES, SEM_DAYS, FEES, SLOT_STARTS, DEPTS } from './data.js';
-import { clamp, naira, fmtClock, DAYS, rint, mulberry32 } from './util.js';
-import { dayOf, todOf, weekdayOf, semDayOf, semStartDay, levelOf, rngFor, cgpaOf, degreeClass, semLabel } from './state.js';
-import * as A from './academic.js';
-import * as M from './missions.js';
-import * as E from './events.js';
+import { DIFFICULTIES, SEM_DAYS, FEES, SLOT_STARTS, DEPTS } from './data.js?v=10';
+import { clamp, naira, fmtClock, DAYS, rint, mulberry32 } from './util.js?v=10';
+import { dayOf, todOf, weekdayOf, semDayOf, semStartDay, levelOf, rngFor, cgpaOf, degreeClass, semLabel } from './state.js?v=10';
+import * as A from './academic.js?v=10';
+import * as M from './missions.js?v=10';
+import * as E from './events.js?v=10';
 
 export class Game {
   constructor(state, ui, hooks = {}) {

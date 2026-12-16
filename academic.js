@@ -1,7 +1,7 @@
 // Academic system: courses, timetable, tests, exams, grades. Pure logic.
-import { DEPTS, GST, LEVEL_WORD, PERSONAS, LECTURER_NAMES, SLOT_STARTS } from './data.js';
-import { clamp, pick, rint, shuffle, mulberry32 } from './util.js';
-import { dayOf, todOf, weekdayOf, semDayOf, levelOf, rngFor, gradeOf, cgpaOf } from './state.js';
+import { DEPTS, GST, LEVEL_WORD, PERSONAS, LECTURER_NAMES, SLOT_STARTS } from './data.js?v=10';
+import { clamp, pick, rint, shuffle, mulberry32 } from './util.js?v=10';
+import { dayOf, todOf, weekdayOf, semDayOf, levelOf, rngFor, gradeOf, cgpaOf } from './state.js?v=10';
 
 export const EXAM_STARTS = [8 * 60, 11 * 60, 14 * 60];
 export const CLASS_MIN = 90;

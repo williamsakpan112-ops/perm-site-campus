@@ -1,7 +1,7 @@
 // Random hostel and campus events. Each event opens a short choice menu.
-import { naira, pick } from './util.js';
-import { dayOf, todOf, weekdayOf, semDayOf, rngFor } from './state.js';
-import { examsToday } from './academic.js';
+import { naira, pick } from './util.js?v=10';
+import { dayOf, todOf, weekdayOf, semDayOf, rngFor } from './state.js?v=10';
+import { examsToday } from './academic.js?v=10';
 
 const regular = (g) => g.s.hostel.type === 'regular';
 

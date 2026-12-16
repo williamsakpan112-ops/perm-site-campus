@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#102A43">
 <title>PERM SITE CAMPUS</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=10">
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 </head>
 <body>
@@ -23,8 +23,10 @@
     </div>
   </div>
   <div class="panel tr">
+    <button id="btnHideClock" type="button">Hide time</button>
     <div id="hudClock"></div>
     <div id="hudStatus"></div>
+    <div id="storyLine"></div>
     <canvas id="miniMap" width="290" height="220" aria-label="Open the map"></canvas>
   </div>
 </div>
@@ -35,6 +37,8 @@
 <div id="controls" hidden>
   <div id="joy"><div id="joyKnob"></div></div>
   <button id="btnHide" type="button">Hide</button>
+  <button id="btnStory" type="button">Story</button>
+  <button id="btnShoot" type="button" hidden>Shoot</button>
   <button id="btnTalk" type="button" hidden>Talk</button>
   <div id="rightbtns">
     <button id="btnMenu" type="button" aria-label="Menu">Menu</button>
@@ -78,7 +82,7 @@
 <script>
 /* Start-up check: if the game has not booted after a few seconds, say why instead of showing "Loading..." forever. */
 (function () {
-  var FILES = ['style.css','main.js','three.module.min.js','academic.js','actions.js','data.js','events.js','game.js','hostel.js','input.js','interior.js','audio.js','missions.js','models.js','nav.js','npc.js','player.js','save-system.js','smartphone.js','state.js','ui.js','util.js','vehicles.js','weather.js','world.js'];
+  var FILES = ['style.css','main.js','wardrobe.js','extras.js','three.module.min.js','academic.js','actions.js','data.js','events.js','game.js','hostel.js','input.js','interior.js','audio.js','missions.js','models.js','nav.js','npc.js','player.js','save-system.js','smartphone.js','state.js','ui.js','util.js','vehicles.js','weather.js','world.js'];
   var errs = [];
   window.addEventListener('error', function (e) { errs.push(e.message || 'script error'); });
   window.addEventListener('unhandledrejection', function (e) { errs.push(String(e.reason && e.reason.message || e.reason)); });
@@ -94,6 +98,6 @@
   }, 6000);
 })();
 </script>
-<script type="module" src="main.js?v=7"></script>
+<script type="module" src="main.js?v=10"></script>
 </body>
 </html>

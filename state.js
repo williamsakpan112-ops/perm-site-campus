@@ -1,6 +1,7 @@
+import { defaultLook } from './wardrobe.js?v=10';
 // Game state: creation, clock helpers, save versioning. No DOM, no Three.js.
-import { DIFFICULTIES, SEM_DAYS } from './data.js';
-import { mulberry32 } from './util.js';
+import { DIFFICULTIES, SEM_DAYS } from './data.js?v=10';
+import { mulberry32 } from './util.js?v=10';
 
 export const dayOf = (s) => Math.floor(s.t / 1440) + 1;
 export const todOf = (s) => ((s.t % 1440) + 1440) % 1440;
@@ -15,7 +16,7 @@ export function newState({ name, dept, difficulty, gender }) {
   const D = DIFFICULTIES[difficulty];
   const seed = Math.floor(Math.random() * 1e9);
   return {
-    v: 1, seed, look: { gender: gender || 'male', skin: '#7b4a2e', shirt: '#F59E0B', pants: '#1f2f4a', bag: '#102A43', hair: 'low', skirt: gender === 'female' }, name: name || 'Student', dept, difficulty,
+    v: 1, seed, look: defaultLook(gender || 'male'), name: name || 'Student', dept, difficulty,
     t: 6 * 60 + 30,
     cash: D.cash, bank: D.bank, loan: 0, loanDue: 0,
     energy: 90, hunger: 70, hygiene: 80, stress: 20, phone: 90, sick: false,

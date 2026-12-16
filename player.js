@@ -1,7 +1,7 @@
 // The player's character, movement, collisions and the third-person camera.
 import * as THREE from 'three';
-import { makeHuman, animateHuman, SKINS } from './models.js';
-import { BOUNDS } from './data.js';
+import { makeHuman, animateHuman, SKINS } from './models.js?v=10';
+import { BOUNDS } from './data.js?v=10';
 
 export class Player {
   constructor(scene, world, look = {}) {
@@ -14,7 +14,7 @@ export class Player {
     this.indoor = null;
   }
   setLook(l) {
-    const old = this.mesh, m = makeHuman({ skin: l.skin, shirt: l.shirt, pants: l.pants, bag: l.bag, female: l.gender === 'female', skirt: l.skirt, tall: l.hair === 'tall' });
+    const old = this.mesh, m = makeHuman({ skin: l.skin, shirt: l.shirt, pants: l.pants, bag: l.bag, female: l.gender === 'female', skirt: l.skirt, long: l.long, style: l.hair, hand: l.bagKind === 'hand', acc: l.acc });
     m.position.copy(old.position); m.rotation.copy(old.rotation);
     old.parent.add(m); old.parent.remove(old);
     this.mesh = m; this.pos = m.position;

@@ -7,7 +7,7 @@ const nightAmt = (h) => (h < 5 || h >= 20.5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h < 
 export class Environment {
   constructor(scene, world) {
     this.scene = scene; this.world = world;
-    this.hemi = new THREE.HemisphereLight('#ffffff', '#4a5d3a', 0.9); scene.add(this.hemi);
+    this.hemi = new THREE.HemisphereLight('#ffffff', '#7fae5a', 1.15); scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight('#fff3d6', 1); this.sun.position.set(60, 100, 40); scene.add(this.sun);
     scene.background = new THREE.Color('#9fd3f5'); scene.fog = new THREE.Fog('#9fd3f5', 90, 320);
     const n = 1400, pos = new Float32Array(n * 3);

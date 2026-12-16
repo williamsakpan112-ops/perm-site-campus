@@ -1,10 +1,10 @@
 // Campus people with their own daily routines. Simple schedules plus road-graph walking.
 import * as THREE from 'three';
-import { makeHuman, animateHuman, makeCar, SKINS, HAIRS } from './models.js';
-import { STUDENT_NAMES, LECTURER_NAMES, DIFFICULTIES } from './data.js';
-import { POI_BY_ID, buildNav } from './nav.js';
-import { mulberry32, rint, pick, shuffle } from './util.js';
-import { todOf, weekdayOf, dayOf, rngFor } from './state.js';
+import { makeHuman, animateHuman, makeCar, SKINS, HAIRS } from './models.js?v=10';
+import { STUDENT_NAMES, LECTURER_NAMES, DIFFICULTIES } from './data.js?v=10';
+import { POI_BY_ID, buildNav } from './nav.js?v=10';
+import { mulberry32, rint, pick, shuffle } from './util.js?v=10';
+import { todOf, weekdayOf, dayOf, rngFor } from './state.js?v=10';
 
 const NAV = buildNav();
 const SHIRTS = ['#f2f2f2', '#2563eb', '#16a34a', '#dc2626', '#f59e0b', '#7c3aed', '#0891b2', '#e11d48', '#475569'];

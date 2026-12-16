@@ -141,3 +141,13 @@ body.compact .tl{display:none}
 body.compact #hud .tr{margin-left:auto}
 body.compact #btnHide{top:calc(10px + env(safe-area-inset-top))}
 
+
+/* Roblox-style bright HUD, story, coins, shoot */
+.panel{border-radius:14px;font-weight:700}
+#storyLine{font-size:11px;font-weight:800;color:#ffd23f;margin-top:6px;max-width:150px;margin-left:auto;text-align:right}
+#btnHideClock{font-size:11px;padding:3px 8px;border-radius:8px;border:0;background:#334e68;color:#fff;font-weight:700;pointer-events:auto;float:left}
+body.noclock #hudClock,body.noclock #hudStatus{display:none}
+#btnStory,#btnShoot{position:fixed;pointer-events:auto;border:2px solid var(--navy);border-radius:10px;font-weight:800;color:var(--navy);box-shadow:3px 3px 0 var(--navy);background:#ffd23f;padding:6px 12px}
+#btnStory{left:10px;top:calc(232px + env(safe-area-inset-top))}
+body.compact #btnStory{top:calc(52px + env(safe-area-inset-top))}
+#btnShoot{left:10px;bottom:calc(232px + env(safe-area-inset-bottom));padding:14px 24px;font-size:17px;background:#86efac}

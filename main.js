@@ -1,23 +1,25 @@
+import { Extras } from './extras.js?v=10';
+import { openWardrobe, defaultLook } from './wardrobe.js?v=10';
 // Boots the game: scene, world, people, UI, main loop, save/load.
 import * as THREE from 'three';
-import { TIME_SCALE, DEPTS } from './data.js';
-import { newState, dayOf, todOf } from './state.js';
-import { Game } from './game.js';
-import { createWorld } from './world.js';
-import { Player } from './player.js';
-import { NPCSystem } from './npc.js';
-import { Traffic } from './vehicles.js';
-import { Environment } from './weather.js';
-import { Input } from './input.js';
-import { animateHuman } from './models.js';
-import { createUI, buildStart } from './ui.js';
-import { setupPhone, drawCampusMap } from './smartphone.js';
-import { OPEN_POIS } from './data.js';
-import { POIS, POI_BY_ID } from './nav.js';
-import { openPoi, talkNpc, canEnter } from './actions.js';
-import { buildInterior, disposeInterior, IX } from './interior.js';
-import { startMusic, toggleMusic } from './audio.js';
-import { hasSave, saveGame, loadGame, clearSave } from './save-system.js';
+import { TIME_SCALE, DEPTS } from './data.js?v=10';
+import { newState, dayOf, todOf } from './state.js?v=10';
+import { Game } from './game.js?v=10';
+import { createWorld } from './world.js?v=10';
+import { Player } from './player.js?v=10';
+import { NPCSystem } from './npc.js?v=10';
+import { Traffic } from './vehicles.js?v=10';
+import { Environment } from './weather.js?v=10';
+import { Input } from './input.js?v=10';
+import { animateHuman } from './models.js?v=10';
+import { createUI, buildStart } from './ui.js?v=10';
+import { setupPhone, drawCampusMap } from './smartphone.js?v=10';
+import { OPEN_POIS } from './data.js?v=10';
+import { POIS, POI_BY_ID } from './nav.js?v=10';
+import { openPoi, talkNpc, canEnter } from './actions.js?v=10';
+import { buildInterior, disposeInterior, IX } from './interior.js?v=10';
+import { startMusic, toggleMusic } from './audio.js?v=10';
+import { hasSave, saveGame, loadGame, clearSave } from './save-system.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -39,7 +41,7 @@ function init() {
   world = createWorld(scene);
   env = new Environment(scene, world);
   traffic = new Traffic(scene);
-  player = new Player(scene, world); player.traffic = traffic;
+  player = new Player(scene, world); player.traffic = traffic; extras = new Extras(scene, player);
   input = new Input($('scene'));
   setupPhone(ui, () => (player ? { x: player.pos.x, z: player.pos.z } : null), SITE);
   resize(); window.addEventListener('resize', resize);
@@ -80,7 +82,7 @@ function start(state, extra) {
     newDay: () => {}
   };
   game = new Game(state, ui, hooks);
-  ui.game = game;
+  ui.game = game; game.extras = extras;
   npcs = new NPCSystem(scene, game);
   const home = POI_BY_ID[state.hostel.id] || POI_BY_ID.hostelA;
   if (extra && extra.x !== undefined) player.setPosition(extra.x, extra.z, extra.yaw || 0); else { player.setPosition(home.x, home.z + 4, 0); }
@@ -90,7 +92,8 @@ function start(state, extra) {
     const far = (p) => Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
     stepOutside(POIS.filter((p) => p.interior).sort((a, b) => far(a) - far(b))[0]);
   }
-  player.setLook(state.look || (state.look = { gender: 'male', skin: '#7b4a2e', shirt: '#F59E0B', pants: '#1f2f4a', bag: '#102A43', hair: 'low' }));
+  extras.attach(game);
+  player.setLook(state.look || (state.look = defaultLook('male')));
   ui.startOpen = false; $('start').hidden = true; $('hud').hidden = false; $('controls').hidden = false;
   ui.refresh();
   if (!extra) welcome();
@@ -166,6 +169,12 @@ function updateTalk() {
   if (talkTo && (game.s.casualties || {})[talkTo.id]) talkTo = null;
   const b = $('btnTalk'); b.hidden = !talkTo; if (talkTo) b.textContent = 'Talk to ' + talkTo.name;
 }
+$('btnShoot').addEventListener('click', () => extras.shoot());
+$('btnStory').addEventListener('click', () => { if (game && !ui.blocking()) extras.storyMenu(); });
+const hideClock = (h) => { document.body.classList.toggle('noclock', h); $('btnHideClock').textContent = h ? 'Show time' : 'Hide time'; try { localStorage.setItem('permsite-noclock', h ? '1' : ''); } catch (e) { /* not saved */ } };
+$('btnHideClock').addEventListener('click', () => hideClock(!document.body.classList.contains('noclock')));
+try { hideClock(!!localStorage.getItem('permsite-noclock')); } catch (e) { /* storage blocked */ }
+window.addEventListener('keydown', (e) => { if (e.key === 'f' && extras) extras.shoot(); });
 window.addEventListener('pointerdown', startMusic); window.addEventListener('keydown', (e) => { startMusic(); if (e.key === 'm' || e.key === 'M') ui.toast(toggleMusic() ? 'Music on' : 'Music off'); });
 let seq = null;
 const BED = { x: IX - 7.5, z: -4 };
@@ -190,19 +199,7 @@ function nearSeat() {
 const nearWardrobe = () => hasBed() && Math.hypot(player.pos.x - (IX - 3), player.pos.z + 6.2) < 2.8;
 function wardrobe() {
   if (!nearWardrobe() || ui.blocking()) return;
-  stand();
-  const L = game.s.look;
-  const next = (key, list) => () => { L[key] = list[(list.indexOf(L[key]) + 1) % list.length]; player.setLook(L); wardrobe(); };
-  ui.menu({ title: 'Wardrobe', text: 'Tap an item to change it.', options: [
-    { label: 'Change shirt', run: next('shirt', ['#F59E0B', '#f2f2f2', '#2563eb', '#16a34a', '#dc2626', '#7c3aed', '#111827']) },
-    { label: 'Change trousers or skirt colour', run: next('pants', ['#1f2f4a', '#3b3b3b', '#5a4630', '#111827', '#7c2d12']) },
-    { label: L.skirt ? 'Wear trousers' : 'Wear a skirt', run: () => { L.skirt = !L.skirt; player.setLook(L); wardrobe(); } },
-    { label: 'Change hairstyle', run: next('hair', ['low', 'tall']) },
-    { label: 'Change skin tone', run: next('skin', ['#7b4a2e', '#5a3825', '#3d2416', '#8d5a3b', '#a4693f']) },
-    { label: 'Gender: ' + L.gender, run: next('gender', ['male', 'female']) },
-    { label: 'Change school bag', run: next('bag', ['#102A43', '#7c2d12', '#166534', '#be185d', '#111111']) },
-    { label: L.bag ? 'Remove school bag' : 'Carry school bag', run: () => { L.bag = L.bag ? null : '#102A43'; player.setLook(L); wardrobe(); } }
-  ] });
+  stand(); openWardrobe(game, player);
 }
 function contextButtons() {
   const show = (id, on, text) => { const b = $(id); b.hidden = !on; if (text) b.textContent = text; };
@@ -262,7 +259,7 @@ function stepSeq(dt) {
     const t = (q.t - 3.5) / 0.8; p.x = u(BED.x, IX - 5.2, t); p.z = u(BED.z, -2.6, t); p.y = u(1.0, 0, t); player.mesh.rotation.x = u(-Math.PI / 2, 0, t);
   } else { player.mesh.rotation.x = 0; p.y = 0; p.x = IX - 5.2; p.z = -2.6; if (!q.ran) q.fn(); seq = null; }
 }
-let hudT = 0, interact = null;
+let hudT = 0, interact = null, extras = null;
 function frame(dt) {
   if (!game) { if (input) { input.take('menu'); input.take('phone'); input.take('act'); } renderer.render(scene, camera); return; }
   const s = game.s;
@@ -280,6 +277,7 @@ function frame(dt) {
     player.update(dt, input, game);
     if (pose) applyPose(dt);
     game.step(dt * TIME_SCALE, 'awake');
+    extras.update(dt, !!room);
     npcs.update(dt, player.pos, traffic);
     // what can the player use right now?
     interact = null;
@@ -312,7 +310,8 @@ function frame(dt) {
   player.updateCamera(camera, dt);
   contextButtons(); if (room) room.tick(dt);
   updateTalk();
-  hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); drawCampusMap($('miniMap'), game, room ? room.poi : player.pos, false); }
+  { const sb = $('btnShoot'); if (sb) sb.hidden = !extras.match; }
+  hudT += dt; if (hudT > 0.25) { hudT = 0; ui.refresh(); $('storyLine').innerHTML = extras.hud(); drawCampusMap($('miniMap'), game, room ? room.poi : player.pos, false); }
   renderer.render(scene, camera);
 }
 

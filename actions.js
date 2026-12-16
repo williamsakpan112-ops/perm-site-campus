@@ -1,11 +1,11 @@
 // What happens when the player uses a place or talks to someone.
-import { DEPTS, MENU, SHOP, FARES, FEES, DIALOGUE, SLOT_STARTS, PERSONAS } from './data.js';
-import { naira, fmtClock, pick, rint, DAYS } from './util.js';
-import { POIS, POI_BY_ID, buildNav } from './nav.js';
-import { semDayOf, dayOf, cgpaOf, rngFor } from './state.js';
-import * as A from './academic.js';
-import * as M from './missions.js';
-import { hostelDoor, courseMenu } from './hostel.js';
+import { DEPTS, MENU, SHOP, FARES, FEES, DIALOGUE, SLOT_STARTS, PERSONAS } from './data.js?v=10';
+import { naira, fmtClock, pick, rint, DAYS } from './util.js?v=10';
+import { POIS, POI_BY_ID, buildNav } from './nav.js?v=10';
+import { semDayOf, dayOf, cgpaOf, rngFor } from './state.js?v=10';
+import * as A from './academic.js?v=10';
+import * as M from './missions.js?v=10';
+import { hostelDoor, courseMenu } from './hostel.js?v=10';
 
 const NAV = buildNav();
 const OPEN = {
@@ -274,6 +274,7 @@ const HANDLERS = {
     g.ui.menu({
       title: 'Football Pitch', text: g.wd === 5 ? 'Saturday: inter-faculty match day.' : 'Some students are kicking a ball.',
       options: [
+        { label: 'Play a real match (2 min, win coins)', run: () => g.extras.startMatch() },
         { label: 'Play football (1 hour)', run: () => { if (s.energy < 30) { g.toast('Too tired to play.'); return; } fade(g); g.advance(60, 'work'); g.mod('energy', -20); g.mod('stress', -20); g.mod('hygiene', -12); g.mod('hunger', -8); g.toast('Great game!', 'good'); } },
         { label: 'Watch the game (45 min)', run: () => { fade(g); g.advance(45); g.mod('stress', -9); } }
       ]

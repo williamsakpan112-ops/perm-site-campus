@@ -1,9 +1,9 @@
 // Builds the 3D campus: ground, roads, buildings, trees, lamps, props, pitch, puddles.
 import * as THREE from 'three';
-import { BUILDINGS, ROADS, ROAD_HALF, BOUNDS, OPEN_POIS } from './data.js';
-import { POIS, roadDistance } from './nav.js';
-import { mat, makeCar, makeKeke } from './models.js';
-import { mulberry32 } from './util.js';
+import { BUILDINGS, ROADS, ROAD_HALF, BOUNDS, OPEN_POIS } from './data.js?v=10';
+import { POIS, roadDistance } from './nav.js?v=10';
+import { mat, makeCar, makeKeke } from './models.js?v=10';
+import { mulberry32 } from './util.js?v=10';
 
 const hasDOM = (() => { try { if (typeof document === 'undefined') return false; const c = document.createElement('canvas'); return !!(c.getContext && c.getContext('2d')); } catch (e) { return false; } })();
 const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);

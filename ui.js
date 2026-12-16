@@ -1,7 +1,7 @@
 // All DOM: HUD, menus, toasts, practical mini-game, start screen, pause menu, ending.
-import { esc, naira, fmtClock, DAYS } from './util.js';
-import { DEPTS, DIFFICULTIES } from './data.js';
-import { dayOf, todOf, weekdayOf, semDayOf, semLabel, cgpaOf } from './state.js';
+import { esc, naira, fmtClock, DAYS } from './util.js?v=10';
+import { DEPTS, DIFFICULTIES } from './data.js?v=10';
+import { dayOf, todOf, weekdayOf, semDayOf, semLabel, cgpaOf } from './state.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -137,6 +137,7 @@ export function buildStart(onStart, onContinue, hasSave) {
   box.innerHTML = '';
   box.appendChild(el('div', 'logo', 'PERM SITE <span>CAMPUS</span>'));
   box.appendChild(el('p', 'tag', 'Your Campus. Your Struggle. Your Story.'));
+  box.appendChild(el('p', 'tag', 'Version 10: coins, football and story mode'));
   box.appendChild(el('p', 'mtext', 'A Nigerian university life simulation inspired by the University of Uyo, Permanent Site. Fetch water, chase lectures, beat the power cuts and decide how your story goes.'));
   const home = el('div', 'mopts');
   const nb = el('button', 'mopt big', '<span class="ml">New student</span>'); nb.type = 'button';
@@ -148,9 +149,16 @@ export function buildStart(onStart, onContinue, hasSave) {
     box.appendChild(el('h2', '', 'Create your student'));
     const form = el('div', 'form');
     form.innerHTML = '<label>Your name<input id="fName" maxlength="16" value="" placeholder="e.g. Ekemini"></label>' +
-      '<label>Department<select id="fDept">' + Object.keys(DEPTS).map((k) => '<option value="' + k + '">' + esc(DEPTS[k].name) + '</option>').join('') + '</select></label>' +
-      '<label>Gender<select id="fGender"><option value="male">Male</option><option value="female">Female</option></select></label>';
+      '<label>Department<select id="fDept">' + Object.keys(DEPTS).map((k) => '<option value="' + k + '">' + esc(DEPTS[k].name) + '</option>').join('') + '</select></label>';
     box.appendChild(form);
+    let gender = 'male';
+    const picks = el('div', 'diffs');
+    [['male', 'Male', 'His own wardrobe and lifestyle'], ['female', 'Female', 'Her own wardrobe and lifestyle']].forEach(([k, label, blurb]) => {
+      const c = el('button', 'diff' + (k === gender ? ' sel' : ''), '<b>' + label + '</b><small>' + blurb + '</small>'); c.type = 'button';
+      c.addEventListener('click', () => { gender = k; [...picks.children].forEach((x) => x.classList.remove('sel')); c.classList.add('sel'); });
+      picks.appendChild(c);
+    });
+    form.firstElementChild.after(el('b', '', 'Gender'), picks);
     box.appendChild(el('p', 'mtext', 'Choose your starting circumstances:'));
     const diffs = el('div', 'diffs'); let chosen = 'normal';
     Object.keys(DIFFICULTIES).forEach((k) => {
@@ -161,7 +169,7 @@ export function buildStart(onStart, onContinue, hasSave) {
     });
     box.appendChild(diffs);
     const go = el('button', 'mclose primary', 'Start the semester'); go.type = 'button';
-    go.addEventListener('click', () => onStart({ name: ($('fName').value || '').trim() || 'Student', dept: $('fDept').value, gender: $('fGender').value, difficulty: chosen }));
+    go.addEventListener('click', () => onStart({ name: ($('fName').value || '').trim() || 'Student', dept: $('fDept').value, gender, difficulty: chosen }));
     box.appendChild(go);
   });
   box.appendChild(el('p', 'help', '<b>Controls</b> \u2014 Move: W A S D or arrow keys \u00b7 Run: Shift \u00b7 Look: drag with the mouse \u00b7 Use / talk: E \u00b7 Phone: P \u00b7 Menu: Esc. On a phone: left thumb to move, drag the right side to look, tap the big button to use things.'));
